@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Flame, Loader2, RefreshCw, TrendingUp, Clock, BarChart3, Copy } from "lucide-react";
+import { Flame, Loader2, RefreshCw, TrendingUp, Clock, BarChart3, Copy, ExternalLink } from "lucide-react";
 
 interface HotNiche {
   keyword: string;
@@ -200,6 +200,37 @@ export default function HotNichesPage() {
                   </div>
                   <p className="text-sm font-medium">{niche.daysOnMarket} days</p>
                 </div>
+              </div>
+
+              {/* Amazon Links */}
+              <div className="flex flex-wrap gap-2 mb-3">
+                <a
+                  href={`https://www.amazon.com/s?k=${encodeURIComponent(niche.keyword + " shirt")}&i=fashion&rh=n%3A7141123011%2Cp_6%3AATVPDKIKX0DER`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 bg-[var(--primary)]/10 border border-[var(--primary)]/20 text-[var(--primary-hover)] px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-[var(--primary)]/20 transition-colors"
+                >
+                  <ExternalLink size={12} />
+                  View on Amazon
+                </a>
+                <a
+                  href={`https://www.amazon.com/s?k=${encodeURIComponent(niche.keyword + " t-shirt")}&i=fashion&s=date-desc-rank&rh=n%3A7141123011%2Cp_6%3AATVPDKIKX0DER`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 bg-emerald-400/10 border border-emerald-400/20 text-emerald-300 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-emerald-400/20 transition-colors"
+                >
+                  <Clock size={12} />
+                  Newest First
+                </a>
+                <a
+                  href={`https://www.amazon.com/s?k=${encodeURIComponent(niche.keyword + " shirt")}&i=fashion&s=review-rank&rh=n%3A7141123011%2Cp_6%3AATVPDKIKX0DER`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 bg-amber-400/10 border border-amber-400/20 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-amber-400/20 transition-colors"
+                >
+                  <BarChart3 size={12} />
+                  Best Sellers
+                </a>
               </div>
 
               {/* Tip */}
