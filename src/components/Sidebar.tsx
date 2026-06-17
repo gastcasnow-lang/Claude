@@ -11,11 +11,13 @@ import {
   Menu,
   X,
   Zap,
+  Flame,
 } from "lucide-react";
 import { useState } from "react";
 
 const navItems = [
   { href: "/", icon: LayoutDashboard, label: "Dashboard" },
+  { href: "/hot-niches", icon: Flame, label: "Hot Niches" },
   { href: "/keywords", icon: Search, label: "Keyword Research" },
   { href: "/trademark", icon: ShieldCheck, label: "Trademark Checker" },
   { href: "/trends", icon: TrendingUp, label: "Trend Tracker" },
