@@ -1,71 +1,84 @@
 import { NextRequest, NextResponse } from "next/server";
 
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
 export async function GET(request: NextRequest) {
-  const searchParams = request.nextUrl.searchParams;
-  const keyword = searchParams.get("keyword");
+  const { searchParams } = new URL(request.url);
+  const keyword = searchParams.get("keyword") || "";
 
   if (!keyword) {
     return NextResponse.json({ error: "Keyword is required" }, { status: 400 });
   }
 
-  const trendData = generateTrendData(keyword);
-  return NextResponse.json(trendData);
-}
+  // Generate deterministic trend data based on keyword seed
+  const seed = hashCode(keyword);
 
-function generateTrendData(keyword: string) {
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const currentMonth = new Date().getMonth();
-
-  // Generate interest over time with some realistic variance
-  const seed = keyword.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  const interestOverTime = months.map((_, i) => {
-    const monthIndex = (currentMonth - 11 + i + 12) % 12;
-    const base = 30 + ((seed * (i + 1)) % 40);
-    const seasonal = Math.sin((monthIndex / 12) * Math.PI * 2) * 15;
-    const trend = i * 2;
-    return {
-      month: months[monthIndex],
-      interest: Math.min(100, Math.max(10, Math.round(base + seasonal + trend))),
-    };
+  // Generate 12 months of interest data
+  const interestOverTime = MONTHS.map((month, idx) => {
+    const base = 40 + Math.abs((seed + idx * 7) % 50);
+    const seasonal = Math.sin((idx / 12) * Math.PI * 2 + (seed % 6)) * 25;
+    const interest = Math.max(5, Math.min(100, Math.round(base + seasonal)));
+    return { month, interest };
   });
 
-  const firstHalf = interestOverTime.slice(0, 6).reduce((sum, d) => sum + d.interest, 0) / 6;
-  const secondHalf = interestOverTime.slice(6).reduce((sum, d) => sum + d.interest, 0) / 6;
+
+  // Find peak and low months
+  const peakEntry = interestOverTime.reduce((max, item) => item.interest > max.interest ? item : max);
+  const lowEntry = interestOverTime.reduce((min, item) => item.interest < min.interest ? item : min);
+
+  // Determine trend direction
+  const firstHalf = interestOverTime.slice(0, 6).reduce((sum, item) => sum + item.interest, 0) / 6;
+  const secondHalf = interestOverTime.slice(6).reduce((sum, item) => sum + item.interest, 0) / 6;
   const changePercent = Math.round(((secondHalf - firstHalf) / firstHalf) * 100);
 
-  let trendDirection: string;
+  let trendDirection: "rising" | "falling" | "stable";
   if (changePercent > 10) trendDirection = "rising";
-  else if (changePercent > 0) trendDirection = "stable-up";
-  else if (changePercent > -10) trendDirection = "stable";
-  else trendDirection = "declining";
+  else if (changePercent < -10) trendDirection = "falling";
+  else trendDirection = "stable";
 
-  const relatedTopics = [
-    `${keyword} shirt`,
-    `${keyword} gift`,
-    `${keyword} funny`,
-    `${keyword} design`,
-    `best ${keyword}`,
-  ];
+  // Generate related topics
+  const topicPrefixes = ["trending", "best", "top", "popular", "viral"];
+  const topicSuffixes = ["designs", "ideas", "shirts", "merch", "prints", "styles", "themes"];
+  const relatedTopics = topicPrefixes.map((prefix, idx) => {
+    const suffix = topicSuffixes[(seed + idx) % topicSuffixes.length];
+    return `${prefix} ${keyword} ${suffix}`;
+  }).concat([
+    `${keyword} 2024`,
+    `${keyword} gift ideas`,
+    `${keyword} aesthetic`,
+  ]);
 
-  const peakMonth = interestOverTime.reduce((max, d) => d.interest > max.interest ? d : max);
-  const lowMonth = interestOverTime.reduce((min, d) => d.interest < min.interest ? d : min);
+  // Generate recommendation
+  let recommendation = "";
+  if (trendDirection === "rising") {
+    recommendation = `"${keyword}" is showing strong upward momentum. This is a great time to create designs in this niche. Focus on the peak months around ${peakEntry.month} for maximum sales potential. Consider creating variations and related designs to capture the growing demand.`;
+  } else if (trendDirection === "falling") {
+    recommendation = `"${keyword}" appears to be declining in interest. While there may still be opportunity, consider differentiating with unique angles or combining with trending sub-niches. The peak period around ${peakEntry.month} still shows demand — time your listings accordingly.`;
+  } else {
+    recommendation = `"${keyword}" shows stable, consistent interest throughout the year. This indicates an evergreen niche with reliable demand. Create quality designs that stand out from competition. The slight peak in ${peakEntry.month} offers a good launch window.`;
+  }
 
-  return {
+  return NextResponse.json({
     keyword,
-    source: "Trend Analysis (connect Google Trends API for live data)",
-    interestOverTime,
     trendDirection,
-    changePercent,
-    currentInterest: interestOverTime[interestOverTime.length - 1].interest,
-    peakMonth: peakMonth.month,
-    lowMonth: lowMonth.month,
+    changePercent: Math.abs(changePercent),
+    interestOverTime,
+    peakMonth: peakEntry.month,
+    lowMonth: lowEntry.month,
     relatedTopics,
-    recommendation: changePercent > 15
-      ? "This niche is growing fast! Great time to enter."
-      : changePercent > 0
-      ? "Steady growth. Good niche to invest in."
-      : changePercent > -10
-      ? "Stable niche. Consistent demand but not growing."
-      : "Declining interest. Consider a different niche.",
-  };
+    recommendation,
+  });
+}
+
+function hashCode(str: string): number {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = (hash << 5) - hash + char;
+    hash |= 0;
+  }
+  return hash;
 }

@@ -1,15 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { TrendingUp, TrendingDown, Minus, Loader2, ArrowUp, ArrowDown } from "lucide-react";
+import {
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Search,
+  ExternalLink,
+  BarChart3,
+  Calendar,
+  Loader2,
+  Lightbulb,
+} from "lucide-react";
 
 interface TrendData {
   keyword: string;
-  source: string;
-  interestOverTime: { month: string; interest: number }[];
-  trendDirection: string;
+  trendDirection: "rising" | "falling" | "stable";
   changePercent: number;
-  currentInterest: number;
+  interestOverTime: { month: string; interest: number }[];
   peakMonth: string;
   lowMonth: string;
   relatedTopics: string[];
@@ -17,158 +25,193 @@ interface TrendData {
 }
 
 export default function TrendsPage() {
-  const [query, setQuery] = useState("");
-  const [trendData, setTrendData] = useState<TrendData | null>(null);
+  const [keyword, setKeyword] = useState("");
+  const [data, setData] = useState<TrendData | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const searchTrends = async () => {
-    if (!query.trim()) return;
-    setLoading(true);
 
+  const fetchTrends = async () => {
+    if (!keyword.trim()) return;
+    setLoading(true);
     try {
-      const response = await fetch(`/api/trends?keyword=${encodeURIComponent(query.trim())}`);
-      const data = await response.json();
-      setTrendData(data);
-    } catch (error) {
-      console.error("Error:", error);
+      const res = await fetch(`/api/trends?keyword=${encodeURIComponent(keyword)}`);
+      const result = await res.json();
+      setData(result);
+    } catch {
+      setData(null);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") searchTrends();
-  };
-
-  const getTrendIcon = (direction: string) => {
-    switch (direction) {
-      case "rising": return <TrendingUp className="text-emerald-400" size={20} />;
-      case "stable-up": return <TrendingUp className="text-blue-400" size={20} />;
-      case "declining": return <TrendingDown className="text-red-400" size={20} />;
-      default: return <Minus className="text-yellow-400" size={20} />;
+  const getTrendIcon = () => {
+    if (!data) return null;
+    switch (data.trendDirection) {
+      case "rising": return <TrendingUp size={32} style={{ color: "var(--success)" }} />;
+      case "falling": return <TrendingDown size={32} style={{ color: "var(--danger)" }} />;
+      default: return <Minus size={32} style={{ color: "var(--warning)" }} />;
     }
   };
 
-  const getTrendColor = (direction: string) => {
-    switch (direction) {
-      case "rising": return "text-emerald-400";
-      case "stable-up": return "text-blue-400";
-      case "declining": return "text-red-400";
-      default: return "text-yellow-400";
+  const getTrendColor = () => {
+    if (!data) return "var(--text-muted)";
+    switch (data.trendDirection) {
+      case "rising": return "var(--success)";
+      case "falling": return "var(--danger)";
+      default: return "var(--warning)";
     }
   };
+
+  const maxInterest = data ? Math.max(...data.interestOverTime.map((d) => d.interest)) : 100;
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="mb-8 pl-12 md:pl-0">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <TrendingUp className="text-purple-400" size={24} />
-          Trend Tracker
-        </h1>
-        <p className="text-[var(--muted)] mt-1">
-          See what is trending and find rising niches before competition
+    <div style={{ maxWidth: "1000px", margin: "0 auto" }}>
+      {/* Header */}
+      <div style={{ marginBottom: "1.5rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
+          <BarChart3 size={28} style={{ color: "var(--accent)" }} />
+          <h1 style={{ fontSize: "1.75rem", fontWeight: 700, color: "var(--text-primary)" }}>
+            Trends Research
+          </h1>
+        </div>
+        <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+          Analyze keyword trends and discover seasonal opportunities
         </p>
       </div>
 
-      <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-6 mb-6">
-        <div className="flex gap-3">
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={handleKeyPress}
-            placeholder="Enter a niche or keyword (e.g., pickleball, AI, sourdough)"
-            className="flex-1 bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[var(--primary)] transition-colors"
-          />
-          <button
-            onClick={searchTrends}
-            disabled={loading || !query.trim()}
-            className="bg-purple-500 hover:bg-purple-400 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-          >
-            {loading ? <Loader2 size={16} className="animate-spin" /> : <TrendingUp size={16} />}
-            Analyze
+      {/* Search */}
+      <div className="card" style={{ padding: "1.25rem", marginBottom: "1.5rem" }}>
+        <div style={{ display: "flex", gap: "0.75rem" }}>
+          <div style={{ flex: 1, position: "relative" }}>
+            <Search size={16} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
+            <input
+              className="input-field"
+              style={{ width: "100%", paddingLeft: "36px" }}
+              placeholder="Enter a keyword to analyze trends..."
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && fetchTrends()}
+            />
+          </div>
+          <button className="btn-primary" onClick={fetchTrends} disabled={loading || !keyword.trim()}>
+            {loading ? <Loader2 size={16} className="animate-spin" /> : "Analyze"}
           </button>
         </div>
       </div>
 
-      {trendData && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4">
-              <p className="text-[var(--muted)] text-xs">Trend Direction</p>
-              <div className="flex items-center gap-2 mt-1">
-                {getTrendIcon(trendData.trendDirection)}
-                <span className={`font-semibold capitalize ${getTrendColor(trendData.trendDirection)}`}>
-                  {trendData.trendDirection.replace("-", " ")}
-                </span>
+
+      {/* Results */}
+      {data && (
+        <div>
+          {/* Trend Direction Card */}
+          <div className="card" style={{ padding: "2rem", marginBottom: "1.5rem", textAlign: "center" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "1rem", marginBottom: "0.5rem" }}>
+              {getTrendIcon()}
+              <span style={{ fontSize: "2.5rem", fontWeight: 800, color: getTrendColor(), textTransform: "capitalize" }}>
+                {data.trendDirection}
+              </span>
+            </div>
+            <p style={{ color: getTrendColor(), fontSize: "1.25rem", fontWeight: 600 }}>
+              {data.trendDirection === "rising" ? "+" : data.trendDirection === "falling" ? "-" : ""}{data.changePercent}% change
+            </p>
+            <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", marginTop: "0.5rem" }}>
+              Keyword: &quot;{data.keyword}&quot;
+            </p>
+          </div>
+
+          {/* Bar Chart - 12 months */}
+          <div className="card" style={{ padding: "1.25rem", marginBottom: "1.5rem" }}>
+            <h3 style={{ color: "var(--text-primary)", fontWeight: 600, fontSize: "1rem", marginBottom: "1rem" }}>
+              Interest Over Time (12 Months)
+            </h3>
+            <div style={{ display: "flex", alignItems: "flex-end", gap: "4px", height: "200px", padding: "0.5rem 0" }}>
+              {data.interestOverTime.map((item, idx) => {
+                const height = `${(item.interest / maxInterest) * 100}%`;
+                const isMax = item.month === data.peakMonth;
+                const isMin = item.month === data.lowMonth;
+                let barColor = "var(--accent)";
+                if (isMax) barColor = "var(--success)";
+                if (isMin) barColor = "var(--danger)";
+                return (
+                  <div key={idx} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", height: "100%", justifyContent: "flex-end" }}>
+                    <span style={{ fontSize: "0.6rem", color: "var(--text-muted)", marginBottom: "4px" }}>
+                      {item.interest}
+                    </span>
+                    <div style={{ width: "100%", height, background: barColor, borderRadius: "4px 4px 0 0", minHeight: "4px", transition: "height 0.3s ease" }} />
+                    <span style={{ fontSize: "0.6rem", color: isMax || isMin ? barColor : "var(--text-muted)", marginTop: "6px", fontWeight: isMax || isMin ? 700 : 400 }}>
+                      {item.month.slice(0, 3)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+
+          {/* Peak & Low Month */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.5rem" }}>
+            <div className="card" style={{ padding: "1rem", display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <Calendar size={20} style={{ color: "var(--success)" }} />
+              <div>
+                <p style={{ color: "var(--text-muted)", fontSize: "0.7rem", textTransform: "uppercase" }}>Peak Month</p>
+                <p style={{ color: "var(--success)", fontWeight: 700 }}>{data.peakMonth}</p>
               </div>
             </div>
-            <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4">
-              <p className="text-[var(--muted)] text-xs">Change</p>
-              <div className="flex items-center gap-1 mt-1">
-                {trendData.changePercent >= 0 ? (
-                  <ArrowUp className="text-emerald-400" size={16} />
-                ) : (
-                  <ArrowDown className="text-red-400" size={16} />
-                )}
-                <span className={`text-xl font-bold ${trendData.changePercent >= 0 ? "text-emerald-400" : "text-red-400"}`}>
-                  {trendData.changePercent > 0 ? "+" : ""}{trendData.changePercent}%
-                </span>
+            <div className="card" style={{ padding: "1rem", display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <Calendar size={20} style={{ color: "var(--danger)" }} />
+              <div>
+                <p style={{ color: "var(--text-muted)", fontSize: "0.7rem", textTransform: "uppercase" }}>Low Month</p>
+                <p style={{ color: "var(--danger)", fontWeight: 700 }}>{data.lowMonth}</p>
               </div>
             </div>
-            <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4">
-              <p className="text-[var(--muted)] text-xs">Peak Month</p>
-              <p className="text-xl font-bold mt-1">{trendData.peakMonth}</p>
-            </div>
-            <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4">
-              <p className="text-[var(--muted)] text-xs">Current Interest</p>
-              <p className="text-xl font-bold mt-1">{trendData.currentInterest}/100</p>
-            </div>
           </div>
 
-          <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-6">
-            <h3 className="font-semibold mb-4">Interest Over Time (Last 12 Months)</h3>
-            <div className="flex items-end gap-2 h-40">
-              {trendData.interestOverTime.map((point, i) => (
-                <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                  <span className="text-xs text-[var(--muted)]">{point.interest}</span>
-                  <div
-                    className="w-full bg-gradient-to-t from-[var(--primary)] to-purple-400 rounded-t-sm transition-all duration-500"
-                    style={{ height: `${point.interest}%` }}
-                  />
-                  <span className="text-xs text-[var(--muted)]">{point.month}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-6">
-            <h3 className="font-semibold mb-2">Recommendation</h3>
-            <p className="text-lg">{trendData.recommendation}</p>
-            <p className="text-xs text-[var(--muted)] mt-2">Source: {trendData.source}</p>
-          </div>
-
-          <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-6">
-            <h3 className="font-semibold mb-3">Related Keywords to Explore</h3>
-            <div className="flex flex-wrap gap-2">
-              {trendData.relatedTopics.map((topic, i) => (
-                <button
-                  key={i}
-                  onClick={() => setQuery(topic)}
-                  className="bg-[var(--background)] border border-[var(--card-border)] px-3 py-1.5 rounded-lg text-sm hover:border-[var(--primary)] transition-colors"
-                >
+          {/* Related Trending Topics */}
+          <div className="card" style={{ padding: "1.25rem", marginBottom: "1.5rem" }}>
+            <h3 style={{ color: "var(--text-primary)", fontWeight: 600, fontSize: "1rem", marginBottom: "0.75rem" }}>
+              Related Trending Topics
+            </h3>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+              {data.relatedTopics.map((topic, idx) => (
+                <span key={idx} className="filter-chip active">
                   {topic}
-                </button>
+                </span>
               ))}
             </div>
           </div>
+
+          {/* Recommendation */}
+          <div className="card" style={{ padding: "1.25rem", marginBottom: "1.5rem", borderLeft: "3px solid var(--accent)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.75rem" }}>
+              <Lightbulb size={18} style={{ color: "var(--accent)" }} />
+              <h3 style={{ color: "var(--text-primary)", fontWeight: 600, fontSize: "1rem" }}>Recommendation</h3>
+            </div>
+            <p style={{ color: "var(--text-secondary)", fontSize: "0.875rem", lineHeight: 1.6 }}>
+              {data.recommendation}
+            </p>
+          </div>
+
+          {/* Search on Amazon Link */}
+          <a
+            href={`https://www.amazon.com/s?k=${encodeURIComponent(data.keyword)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary"
+            style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", textDecoration: "none" }}
+          >
+            <ExternalLink size={16} />
+            Search this on Amazon
+          </a>
         </div>
       )}
 
-      {!loading && !trendData && (
-        <div className="text-center py-12 text-[var(--muted)]">
-          <TrendingUp size={48} className="mx-auto mb-4 opacity-30" />
-          <p>Enter a niche keyword to see if it is trending up or down</p>
+      {/* Empty State */}
+      {!loading && !data && (
+        <div className="card" style={{ padding: "3rem", textAlign: "center" }}>
+          <BarChart3 size={48} style={{ color: "var(--text-muted)", margin: "0 auto 1rem" }} />
+          <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+            Enter a keyword to analyze its trend data and seasonality
+          </p>
         </div>
       )}
     </div>

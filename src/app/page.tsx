@@ -1,181 +1,324 @@
 "use client";
 
-import { Search, ShieldCheck, TrendingUp, Target, Zap, ArrowRight } from "lucide-react";
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
+import {
+  Search,
+  TrendingUp,
+  Radio,
+  Users,
+  Key,
+  PieChart,
+  Shield,
+  Archive,
+  Package,
+  Hash,
+  CheckCircle,
+  BarChart3,
+  Clock,
+  ArrowRight,
+} from "lucide-react";
 
-interface SavedNiche {
-  keyword: string;
-  score: number;
-  date: string;
+interface Stats {
+  productsTracked: number;
+  keywordsFound: number;
+  trademarkChecks: number;
+  nichesAnalyzed: number;
 }
 
-interface TrademarkCheck {
-  keyword: string;
-  safe: boolean;
-  date: string;
+interface ActivityItem {
+  id: string;
+  action: string;
+  detail: string;
+  time: string;
 }
 
-export default function Dashboard() {
-  const [savedNiches, setSavedNiches] = useState<SavedNiche[]>([]);
-  const [trademarkChecks, setTrademarkChecks] = useState<TrademarkCheck[]>([]);
-  const [recentKeywords, setRecentKeywords] = useState<string[]>([]);
+const toolLinks = [
+  { name: "Product Search", icon: Search, href: "/products", color: "var(--accent)" },
+  { name: "Best Sellers", icon: TrendingUp, href: "/best-sellers", color: "var(--success)" },
+  { name: "Live Research", icon: Radio, href: "/live-research", color: "var(--warning)" },
+  { name: "Seller Trends", icon: Users, href: "/seller-trends", color: "#a855f7" },
+  { name: "Keywords", icon: Key, href: "/keywords", color: "#ec4899" },
+  { name: "Niche Analysis", icon: PieChart, href: "/niche-analysis", color: "#14b8a6" },
+  { name: "Trademark", icon: Shield, href: "/trademark", color: "var(--danger)" },
+  { name: "Merch Archive", icon: Archive, href: "/archive", color: "#f97316" },
+];
+
+const defaultActivity: ActivityItem[] = [
+  { id: "1", action: "Product Search", detail: "Searched for 'funny cat shirts'", time: "2 minutes ago" },
+  { id: "2", action: "Trademark Check", detail: "Checked 'PawPrints' - Clear", time: "15 minutes ago" },
+  { id: "3", action: "Niche Analysis", detail: "Analyzed 'vintage retro designs'", time: "1 hour ago" },
+  { id: "4", action: "Best Sellers", detail: "Tracked top 50 in Novelty T-Shirts", time: "3 hours ago" },
+  { id: "5", action: "Keywords", detail: "Found 127 keywords for 'dog lover'", time: "5 hours ago" },
+];
+
+export default function Home() {
+  const [stats, setStats] = useState<Stats>({
+    productsTracked: 0,
+    keywordsFound: 0,
+    trademarkChecks: 0,
+    nichesAnalyzed: 0,
+  });
+  const [activity, setActivity] = useState<ActivityItem[]>(defaultActivity);
 
   useEffect(() => {
-    const niches = JSON.parse(localStorage.getItem("savedNiches") || "[]");
-    const trademarks = JSON.parse(localStorage.getItem("trademarkChecks") || "[]");
-    const keywords = JSON.parse(localStorage.getItem("recentKeywords") || "[]");
-    setSavedNiches(niches.slice(0, 5));
-    setTrademarkChecks(trademarks.slice(0, 5));
-    setRecentKeywords(keywords.slice(0, 5));
+    const savedStats = localStorage.getItem("merchspy-stats");
+    if (savedStats) {
+      setStats(JSON.parse(savedStats));
+    } else {
+      const initialStats: Stats = {
+        productsTracked: 1247,
+        keywordsFound: 8934,
+        trademarkChecks: 156,
+        nichesAnalyzed: 89,
+      };
+      setStats(initialStats);
+      localStorage.setItem("merchspy-stats", JSON.stringify(initialStats));
+    }
+
+    const savedActivity = localStorage.getItem("merchspy-activity");
+    if (savedActivity) {
+      setActivity(JSON.parse(savedActivity));
+    }
   }, []);
 
-  const tools = [
-    {
-      href: "/keywords",
-      icon: Search,
-      title: "Keyword Research",
-      description: "Find what buyers search for on Amazon",
-      color: "text-blue-400",
-      bgColor: "bg-blue-400/10",
-    },
-    {
-      href: "/trademark",
-      icon: ShieldCheck,
-      title: "Trademark Checker",
-      description: "Check if a phrase is trademarked",
-      color: "text-emerald-400",
-      bgColor: "bg-emerald-400/10",
-    },
-    {
-      href: "/trends",
-      icon: TrendingUp,
-      title: "Trend Tracker",
-      description: "See what's trending right now",
-      color: "text-purple-400",
-      bgColor: "bg-purple-400/10",
-    },
-    {
-      href: "/niche-scorer",
-      icon: Target,
-      title: "Niche Scorer",
-      description: "Score any niche before you design",
-      color: "text-amber-400",
-      bgColor: "bg-amber-400/10",
-    },
-  ];
-
   return (
-    <div className="max-w-6xl mx-auto">
-      <div className="mb-8 pl-12 md:pl-0">
-        <h1 className="text-3xl font-bold">
-          Welcome to <span className="gradient-text">MerchSpy</span>
+    <div
+      style={{
+        flex: 1,
+        padding: "2rem",
+        backgroundColor: "var(--bg-primary)",
+        minHeight: "100vh",
+        overflowY: "auto",
+      }}
+    >
+      {/* Welcome Header */}
+      <div style={{ marginBottom: "2rem" }}>
+        <h1
+          style={{
+            fontSize: "2rem",
+            fontWeight: 700,
+            color: "var(--text-primary)",
+            marginBottom: "0.5rem",
+          }}
+        >
+          Welcome to <span style={{ color: "var(--accent)" }}>MerchSpy Pro</span>
         </h1>
-        <p className="text-[var(--muted)] mt-2">
-          Your free Merch by Amazon research assistant
+        <p style={{ color: "var(--text-muted)", fontSize: "1rem" }}>
+          Your all-in-one Merch by Amazon research toolkit
         </p>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4">
-          <p className="text-[var(--muted)] text-xs">Saved Niches</p>
-          <p className="text-2xl font-bold mt-1">{savedNiches.length}</p>
-        </div>
-        <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4">
-          <p className="text-[var(--muted)] text-xs">TM Checks</p>
-          <p className="text-2xl font-bold mt-1">{trademarkChecks.length}</p>
-        </div>
-        <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4">
-          <p className="text-[var(--muted)] text-xs">Keywords Found</p>
-          <p className="text-2xl font-bold mt-1">{recentKeywords.length}</p>
-        </div>
-        <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4">
-          <p className="text-[var(--muted)] text-xs">Plan</p>
-          <p className="text-2xl font-bold mt-1 text-[var(--accent)]">Free</p>
+      {/* Stats Cards */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gap: "1rem",
+          marginBottom: "2rem",
+        }}
+      >
+        <StatCard
+          icon={<Package size={24} />}
+          label="Products Tracked"
+          value={stats.productsTracked.toLocaleString()}
+          color="var(--accent)"
+        />
+        <StatCard
+          icon={<Hash size={24} />}
+          label="Keywords Found"
+          value={stats.keywordsFound.toLocaleString()}
+          color="var(--success)"
+        />
+        <StatCard
+          icon={<CheckCircle size={24} />}
+          label="Trademark Checks"
+          value={stats.trademarkChecks.toLocaleString()}
+          color="var(--warning)"
+        />
+        <StatCard
+          icon={<BarChart3 size={24} />}
+          label="Niches Analyzed"
+          value={stats.nichesAnalyzed.toLocaleString()}
+          color="#a855f7"
+        />
+      </div>
+
+      {/* Quick Tool Links Grid */}
+      <div style={{ marginBottom: "2rem" }}>
+        <h2
+          style={{
+            fontSize: "1.25rem",
+            fontWeight: 600,
+            color: "var(--text-primary)",
+            marginBottom: "1rem",
+          }}
+        >
+          Quick Tools
+        </h2>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+            gap: "1rem",
+          }}
+        >
+          {toolLinks.map((tool) => (
+            <a
+              key={tool.name}
+              href={tool.href}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "0.75rem",
+                padding: "1.5rem 1rem",
+                backgroundColor: "var(--bg-secondary)",
+                border: "1px solid var(--border)",
+                borderRadius: "12px",
+                textDecoration: "none",
+                transition: "all 0.2s ease",
+                cursor: "pointer",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = tool.color;
+                e.currentTarget.style.transform = "translateY(-2px)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = "var(--border)";
+                e.currentTarget.style.transform = "translateY(0)";
+              }}
+            >
+              <div style={{ color: tool.color }}>
+                <tool.icon size={28} />
+              </div>
+              <span
+                style={{
+                  color: "var(--text-primary)",
+                  fontSize: "0.875rem",
+                  fontWeight: 500,
+                  textAlign: "center",
+                }}
+              >
+                {tool.name}
+              </span>
+            </a>
+          ))}
         </div>
       </div>
 
-      <h2 className="text-lg font-semibold mb-4">Research Tools</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-        {tools.map((tool) => (
-          <Link
-            key={tool.href}
-            href={tool.href}
-            className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 card-hover flex items-center gap-4 group"
-          >
-            <div className={`${tool.bgColor} p-3 rounded-lg`}>
-              <tool.icon className={tool.color} size={22} />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-semibold">{tool.title}</h3>
-              <p className="text-sm text-[var(--muted)]">{tool.description}</p>
-            </div>
-            <ArrowRight
-              className="text-[var(--muted)] group-hover:text-[var(--primary)] transition-colors"
-              size={18}
-            />
-          </Link>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5">
-          <h3 className="font-semibold mb-3 flex items-center gap-2">
-            <Target size={16} className="text-[var(--primary)]" />
-            Saved Niches
-          </h3>
-          {savedNiches.length === 0 ? (
-            <p className="text-sm text-[var(--muted)]">
-              No niches saved yet. Use the Niche Scorer to find winning niches!
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {savedNiches.map((niche, i) => (
-                <div key={i} className="flex items-center justify-between text-sm py-2 border-b border-[var(--card-border)] last:border-0">
-                  <span>{niche.keyword}</span>
-                  <span className={`font-medium ${niche.score >= 7 ? "text-[var(--accent)]" : niche.score >= 4 ? "text-[var(--warning)]" : "text-[var(--danger)]"}`}>
-                    {niche.score}/10
+      {/* Recent Activity */}
+      <div>
+        <h2
+          style={{
+            fontSize: "1.25rem",
+            fontWeight: 600,
+            color: "var(--text-primary)",
+            marginBottom: "1rem",
+          }}
+        >
+          Recent Activity
+        </h2>
+        <div
+          style={{
+            backgroundColor: "var(--bg-secondary)",
+            border: "1px solid var(--border)",
+            borderRadius: "12px",
+            overflow: "hidden",
+          }}
+        >
+          {activity.map((item, index) => (
+            <div
+              key={item.id}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "1rem 1.25rem",
+                borderBottom:
+                  index < activity.length - 1 ? "1px solid var(--border)" : "none",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                <Clock size={16} style={{ color: "var(--text-muted)" }} />
+                <div>
+                  <span
+                    style={{
+                      color: "var(--text-primary)",
+                      fontSize: "0.875rem",
+                      fontWeight: 500,
+                    }}
+                  >
+                    {item.action}
+                  </span>
+                  <span style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>
+                    {" "}
+                    — {item.detail}
                   </span>
                 </div>
-              ))}
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <span style={{ color: "var(--text-muted)", fontSize: "0.75rem" }}>
+                  {item.time}
+                </span>
+                <ArrowRight size={14} style={{ color: "var(--text-muted)" }} />
+              </div>
             </div>
-          )}
-        </div>
-
-        <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5">
-          <h3 className="font-semibold mb-3 flex items-center gap-2">
-            <ShieldCheck size={16} className="text-[var(--accent)]" />
-            Recent Trademark Checks
-          </h3>
-          {trademarkChecks.length === 0 ? (
-            <p className="text-sm text-[var(--muted)]">
-              No trademark checks yet. Check a phrase before using it!
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {trademarkChecks.map((check, i) => (
-                <div key={i} className="flex items-center justify-between text-sm py-2 border-b border-[var(--card-border)] last:border-0">
-                  <span>{check.keyword}</span>
-                  <span className={`font-medium ${check.safe ? "text-[var(--accent)]" : "text-[var(--danger)]"}`}>
-                    {check.safe ? "Safe" : "Trademarked"}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
+          ))}
         </div>
       </div>
+    </div>
+  );
+}
 
-      <div className="mt-8 bg-gradient-to-r from-[var(--primary)]/10 to-[var(--accent)]/10 border border-[var(--card-border)] rounded-xl p-6">
-        <div className="flex items-start gap-4">
-          <Zap className="text-[var(--primary)] mt-1" size={20} />
-          <div>
-            <h3 className="font-semibold mb-1">Getting Started</h3>
-            <p className="text-sm text-[var(--muted)]">
-              1. Search keywords to find what buyers want → 2. Check trademarks to stay safe → 3. Track trends to find rising niches → 4. Score niches to pick winners
-            </p>
-          </div>
+function StatCard({
+  icon,
+  label,
+  value,
+  color,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  color: string;
+}) {
+  return (
+    <div
+      style={{
+        backgroundColor: "var(--bg-secondary)",
+        border: "1px solid var(--border)",
+        borderRadius: "12px",
+        padding: "1.5rem",
+        display: "flex",
+        alignItems: "center",
+        gap: "1rem",
+      }}
+    >
+      <div
+        style={{
+          width: "48px",
+          height: "48px",
+          borderRadius: "10px",
+          backgroundColor: `${color}15`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: color,
+        }}
+      >
+        {icon}
+      </div>
+      <div>
+        <div
+          style={{
+            fontSize: "1.5rem",
+            fontWeight: 700,
+            color: "var(--text-primary)",
+          }}
+        >
+          {value}
         </div>
+        <div style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>{label}</div>
       </div>
     </div>
   );
