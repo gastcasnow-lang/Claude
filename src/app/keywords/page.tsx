@@ -1,152 +1,282 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Copy, Loader2 } from "lucide-react";
+import {
+  Key,
+  Search,
+  Copy,
+  ExternalLink,
+  Download,
+  Loader2,
+  CheckCircle,
+} from "lucide-react";
 
-interface Suggestion {
+interface KeywordResult {
   keyword: string;
-  type: string;
+  searchVolume: number;
+  competition: "low" | "medium" | "high";
+  suggestedBid: number;
+  relatedProducts: number;
 }
 
 export default function KeywordsPage() {
-  const [query, setQuery] = useState("");
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [keyword, setKeyword] = useState("");
+  const [results, setResults] = useState<KeywordResult[]>([]);
+  const [longTail, setLongTail] = useState<string[]>([]);
+  const [relatedKeywords, setRelatedKeywords] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
-  const [source, setSource] = useState("");
-  const [copied, setCopied] = useState<number | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
 
-  const searchKeywords = async () => {
-    if (!query.trim()) return;
+  const fetchKeywords = async () => {
+    if (!keyword.trim()) return;
     setLoading(true);
-
     try {
-      const response = await fetch(`/api/keywords?keyword=${encodeURIComponent(query.trim())}`);
-      const data = await response.json();
-      setSuggestions(data.suggestions || []);
-      setSource(data.source || "");
-
-      const recent = JSON.parse(localStorage.getItem("recentKeywords") || "[]");
-      const updated = [query.trim(), ...recent.filter((k: string) => k !== query.trim())].slice(0, 20);
-      localStorage.setItem("recentKeywords", JSON.stringify(updated));
-    } catch (error) {
-      console.error("Error:", error);
+      const res = await fetch(`/api/keywords?keyword=${encodeURIComponent(keyword)}`);
+      const data = await res.json();
+      setResults(data.keywords || []);
+      setLongTail(data.longTail || []);
+      setRelatedKeywords(data.keywords?.slice(0, 8).map((k: KeywordResult) => k.keyword) || []);
+    } catch {
+      setResults([]);
+      setLongTail([]);
+      setRelatedKeywords([]);
     } finally {
       setLoading(false);
     }
   };
 
-  const copyToClipboard = (text: string, index: number) => {
+  const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
-    setCopied(index);
+    setCopied(text);
     setTimeout(() => setCopied(null), 2000);
   };
 
   const copyAll = () => {
-    const allKeywords = suggestions.map((s) => s.keyword).join("\n");
+    const allKeywords = [...results.map((r) => r.keyword), ...longTail].join("\n");
     navigator.clipboard.writeText(allKeywords);
+    setCopied("all");
+    setTimeout(() => setCopied(null), 2000);
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") searchKeywords();
+  const exportCSV = () => {
+    const header = "Keyword,Search Volume,Competition,Suggested Bid,Related Products\n";
+    const rows = results.map((r) => `"${r.keyword}",${r.searchVolume},${r.competition},${r.suggestedBid},${r.relatedProducts}`).join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `keywords-${keyword}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const getCompetitionColor = (comp: string) => {
+    switch (comp) {
+      case "low": return { bg: "rgba(16, 185, 129, 0.15)", color: "var(--success)" };
+      case "medium": return { bg: "rgba(245, 158, 11, 0.15)", color: "var(--warning)" };
+      case "high": return { bg: "rgba(239, 68, 68, 0.15)", color: "var(--danger)" };
+      default: return { bg: "rgba(107, 114, 128, 0.15)", color: "var(--text-muted)" };
+    }
+  };
+
+  const getVolumeBarWidth = (volume: number) => {
+    const max = Math.max(...results.map((r) => r.searchVolume), 1);
+    return `${(volume / max) * 100}%`;
   };
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="mb-8 pl-12 md:pl-0">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Search className="text-blue-400" size={24} />
-          Keyword Research
-        </h1>
-        <p className="text-[var(--muted)] mt-1">
-          Find what buyers actually search for on Amazon
+    <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
+      {/* Header */}
+      <div style={{ marginBottom: "1.5rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
+          <Key size={28} style={{ color: "#ec4899" }} />
+          <h1 style={{ fontSize: "1.75rem", fontWeight: 700, color: "var(--text-primary)" }}>
+            Keyword Research
+          </h1>
+        </div>
+        <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+          Discover high-volume keywords and find untapped opportunities
         </p>
       </div>
 
-      <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-6 mb-6">
-        <div className="flex gap-3">
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={handleKeyPress}
-            placeholder="Enter a keyword (e.g., funny dad, pickleball, nurse life)"
-            className="flex-1 bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[var(--primary)] transition-colors"
-          />
-          <button
-            onClick={searchKeywords}
-            disabled={loading || !query.trim()}
-            className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-          >
-            {loading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
-            Search
+      {/* Search */}
+      <div className="card" style={{ padding: "1.25rem", marginBottom: "1.5rem" }}>
+        <div style={{ display: "flex", gap: "0.75rem" }}>
+          <div style={{ flex: 1, position: "relative" }}>
+            <Search size={16} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
+            <input
+              className="input-field"
+              style={{ width: "100%", paddingLeft: "36px" }}
+              placeholder="Enter a keyword to research..."
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && fetchKeywords()}
+            />
+          </div>
+          <button className="btn-primary" onClick={fetchKeywords} disabled={loading || !keyword.trim()}>
+            {loading ? <Loader2 size={16} className="animate-spin" /> : "Research"}
           </button>
         </div>
-        <p className="text-xs text-[var(--muted)] mt-2">
-          Tip: Use 2-3 word phrases for best results
-        </p>
       </div>
 
-      {suggestions.length > 0 && (
-        <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="font-semibold">{suggestions.length} Keywords Found</h2>
-              <p className="text-xs text-[var(--muted)]">Source: {source}</p>
-            </div>
-            <button
-              onClick={copyAll}
-              className="text-xs bg-[var(--background)] border border-[var(--card-border)] px-3 py-2 rounded-lg hover:border-[var(--primary)] transition-colors flex items-center gap-1"
-            >
-              <Copy size={12} />
-              Copy All
+      {/* Results */}
+      {results.length > 0 && (
+        <>
+          {/* Action Buttons */}
+          <div style={{ display: "flex", gap: "0.75rem", marginBottom: "1rem", justifyContent: "flex-end" }}>
+            <button className="btn-secondary" onClick={copyAll}>
+              <Copy size={14} style={{ display: "inline", marginRight: "6px" }} />
+              {copied === "all" ? "Copied!" : "Copy All"}
+            </button>
+            <button className="btn-secondary" onClick={exportCSV}>
+              <Download size={14} style={{ display: "inline", marginRight: "6px" }} />
+              Export CSV
             </button>
           </div>
 
-          <div className="space-y-2">
-            {suggestions.map((suggestion, index) => (
-              <div
-                key={index}
-                className="flex items-center justify-between bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-4 py-3 hover:border-[var(--primary)]/30 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-xs text-[var(--muted)] w-6">{index + 1}.</span>
-                  <span className="text-sm">{suggestion.keyword}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-[var(--muted)] bg-[var(--card)] px-2 py-1 rounded">
-                    {suggestion.type}
-                  </span>
-                  <button
-                    onClick={() => copyToClipboard(suggestion.keyword, index)}
-                    className="text-[var(--muted)] hover:text-white transition-colors p-1"
-                  >
-                    {copied === index ? (
-                      <span className="text-[var(--accent)] text-xs">Done</span>
-                    ) : (
-                      <Copy size={14} />
-                    )}
-                  </button>
-                </div>
-              </div>
-            ))}
+          {/* Keywords Table */}
+          <div className="card" style={{ overflow: "hidden", marginBottom: "1.5rem" }}>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
+                <thead>
+                  <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                    <th style={{ textAlign: "left", padding: "0.875rem 1rem", color: "var(--text-muted)", fontWeight: 500, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>Keyword</th>
+                    <th style={{ textAlign: "left", padding: "0.875rem 1rem", color: "var(--text-muted)", fontWeight: 500, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>Search Volume</th>
+                    <th style={{ textAlign: "center", padding: "0.875rem 1rem", color: "var(--text-muted)", fontWeight: 500, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>Competition</th>
+                    <th style={{ textAlign: "right", padding: "0.875rem 1rem", color: "var(--text-muted)", fontWeight: 500, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>Suggested Bid</th>
+                    <th style={{ textAlign: "right", padding: "0.875rem 1rem", color: "var(--text-muted)", fontWeight: 500, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>Related Products</th>
+                    <th style={{ textAlign: "center", padding: "0.875rem 1rem", color: "var(--text-muted)", fontWeight: 500, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {results.map((item, idx) => {
+                    const compStyle = getCompetitionColor(item.competition);
+                    return (
+                      <tr key={idx} className="table-row" style={{ borderBottom: "1px solid var(--border)" }}>
+                        <td style={{ padding: "0.875rem 1rem", color: "var(--text-primary)", fontWeight: 500 }}>
+                          {item.keyword}
+                        </td>
+                        <td style={{ padding: "0.875rem 1rem" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                            <div style={{ flex: 1, height: "6px", background: "var(--bg-tertiary)", borderRadius: "3px", overflow: "hidden" }}>
+                              <div style={{ width: getVolumeBarWidth(item.searchVolume), height: "100%", background: "var(--accent)", borderRadius: "3px" }} />
+                            </div>
+                            <span style={{ color: "var(--text-secondary)", fontSize: "0.8rem", minWidth: "50px", textAlign: "right" }}>
+                              {item.searchVolume.toLocaleString()}
+                            </span>
+                          </div>
+                        </td>
+                        <td style={{ padding: "0.875rem 1rem", textAlign: "center" }}>
+                          <span className="badge" style={{ background: compStyle.bg, color: compStyle.color, textTransform: "capitalize" }}>
+                            {item.competition}
+                          </span>
+                        </td>
+                        <td style={{ padding: "0.875rem 1rem", textAlign: "right", color: "var(--text-secondary)" }}>
+                          ${item.suggestedBid.toFixed(2)}
+                        </td>
+                        <td style={{ padding: "0.875rem 1rem", textAlign: "right", color: "var(--text-secondary)" }}>
+                          {item.relatedProducts.toLocaleString()}
+                        </td>
+                        <td style={{ padding: "0.875rem 1rem", textAlign: "center" }}>
+                          <div style={{ display: "flex", gap: "0.5rem", justifyContent: "center" }}>
+                            <button
+                              className="btn-secondary"
+                              style={{ padding: "4px 8px", fontSize: "0.7rem" }}
+                              onClick={() => copyToClipboard(item.keyword)}
+                              title="Copy keyword"
+                            >
+                              {copied === item.keyword ? <CheckCircle size={12} /> : <Copy size={12} />}
+                            </button>
+                            <a
+                              className="btn-secondary"
+                              style={{ padding: "4px 8px", fontSize: "0.7rem", textDecoration: "none", display: "inline-flex", alignItems: "center" }}
+                              href={`https://www.amazon.com/s?k=${encodeURIComponent(item.keyword)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Search on Amazon"
+                            >
+                              <ExternalLink size={12} />
+                            </a>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <div className="mt-6 bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-4">
-            <h3 className="text-sm font-medium mb-2">How to use these keywords:</h3>
-            <ul className="text-xs text-[var(--muted)] space-y-1">
-              <li>Put the most relevant keyword in your <strong>title</strong> (most important for rankings)</li>
-              <li>Use variations in your <strong>bullet points</strong> and <strong>description</strong></li>
-              <li>Long-tail keywords (3+ words) have less competition</li>
-              <li>Check trademarks before using any keyword as a design element</li>
-            </ul>
-          </div>
-        </div>
+          {/* Related Keywords */}
+          {relatedKeywords.length > 0 && (
+            <div className="card" style={{ padding: "1.25rem", marginBottom: "1.5rem" }}>
+              <h3 style={{ fontSize: "1rem", fontWeight: 600, color: "var(--text-primary)", marginBottom: "0.75rem" }}>
+                Related Keywords
+              </h3>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                {relatedKeywords.map((kw, idx) => (
+                  <button
+                    key={idx}
+                    className="filter-chip"
+                    onClick={() => {
+                      setKeyword(kw);
+                      fetchKeywords();
+                    }}
+                  >
+                    {kw}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Long Tail Keywords */}
+          {longTail.length > 0 && (
+            <div className="card" style={{ padding: "1.25rem" }}>
+              <h3 style={{ fontSize: "1rem", fontWeight: 600, color: "var(--text-primary)", marginBottom: "0.75rem" }}>
+                Long Tail Keywords
+              </h3>
+              <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", marginBottom: "1rem" }}>
+                3+ word phrases with lower competition
+              </p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                {longTail.map((lt, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "0.5rem",
+                      padding: "6px 12px",
+                      background: "var(--bg-tertiary)",
+                      borderRadius: "8px",
+                      border: "1px solid var(--border)",
+                      fontSize: "0.8rem",
+                      color: "var(--text-secondary)",
+                    }}
+                  >
+                    <span>{lt}</span>
+                    <button
+                      onClick={() => copyToClipboard(lt)}
+                      style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)", padding: "2px" }}
+                    >
+                      {copied === lt ? <CheckCircle size={12} style={{ color: "var(--success)" }} /> : <Copy size={12} />}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
       )}
 
-      {!loading && suggestions.length === 0 && (
-        <div className="text-center py-12 text-[var(--muted)]">
-          <Search size={48} className="mx-auto mb-4 opacity-30" />
-          <p>Enter a keyword to discover what Amazon shoppers are searching for</p>
+      {/* Empty State */}
+      {!loading && results.length === 0 && (
+        <div className="card" style={{ padding: "3rem", textAlign: "center" }}>
+          <Key size={48} style={{ color: "var(--text-muted)", margin: "0 auto 1rem" }} />
+          <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+            Enter a keyword to discover related keywords, search volumes, and opportunities
+          </p>
         </div>
       )}
     </div>

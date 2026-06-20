@@ -1,167 +1,211 @@
 "use client";
 
-import { useState } from "react";
-import { ShieldCheck, AlertTriangle, CheckCircle, Loader2, ExternalLink } from "lucide-react";
+import { useState, useEffect } from "react";
+import {
+  Shield,
+  Search,
+  Plus,
+  Trash2,
+  ExternalLink,
+  CheckCircle,
+  AlertTriangle,
+  Loader2,
+  Eye,
+} from "lucide-react";
 
 interface TrademarkResult {
   keyword: string;
   trademarked: boolean;
-  results: { mark: string; owner: string; status: string; serialNumber: string }[];
   safe: boolean;
-  source: string;
   message: string;
-  verifyUrl?: string;
+  verifyUrl: string;
+  results: string[];
+}
+
+interface WatchlistItem {
+  keyword: string;
+  status: "safe" | "warning";
+  lastChecked: string;
 }
 
 export default function TrademarkPage() {
-  const [query, setQuery] = useState("");
+  const [keyword, setKeyword] = useState("");
   const [result, setResult] = useState<TrademarkResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [watchlist, setWatchlist] = useState<WatchlistItem[]>([]);
+
+
+  useEffect(() => {
+    const saved = localStorage.getItem("trademark-watchlist");
+    if (saved) {
+      setWatchlist(JSON.parse(saved));
+    }
+  }, []);
+
+  const saveWatchlist = (items: WatchlistItem[]) => {
+    setWatchlist(items);
+    localStorage.setItem("trademark-watchlist", JSON.stringify(items));
+  };
 
   const checkTrademark = async () => {
-    if (!query.trim()) return;
+    if (!keyword.trim()) return;
     setLoading(true);
-
     try {
-      const response = await fetch(`/api/trademark?keyword=${encodeURIComponent(query.trim())}`);
-      const data = await response.json();
+      const res = await fetch(`/api/trademark?keyword=${encodeURIComponent(keyword)}`);
+      const data = await res.json();
       setResult(data);
-
-      const checks = JSON.parse(localStorage.getItem("trademarkChecks") || "[]");
-      const newCheck = { keyword: query.trim(), safe: data.safe, date: new Date().toISOString() };
-      const updated = [newCheck, ...checks.filter((c: { keyword: string }) => c.keyword !== query.trim())].slice(0, 50);
-      localStorage.setItem("trademarkChecks", JSON.stringify(updated));
-    } catch (error) {
-      console.error("Error:", error);
+    } catch {
+      setResult(null);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") checkTrademark();
+  const addToWatchlist = () => {
+    if (!keyword.trim()) return;
+    const exists = watchlist.find((w) => w.keyword.toLowerCase() === keyword.toLowerCase());
+    if (exists) return;
+    const newItem: WatchlistItem = {
+      keyword: keyword.trim(),
+      status: result?.safe ? "safe" : "warning",
+      lastChecked: new Date().toLocaleDateString(),
+    };
+    saveWatchlist([...watchlist, newItem]);
+  };
+
+  const removeFromWatchlist = (kw: string) => {
+    saveWatchlist(watchlist.filter((w) => w.keyword !== kw));
   };
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="mb-8 pl-12 md:pl-0">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <ShieldCheck className="text-emerald-400" size={24} />
-          Trademark Checker
-        </h1>
-        <p className="text-[var(--muted)] mt-1">
-          Check if a phrase is trademarked before using it on your designs
+    <div style={{ maxWidth: "1000px", margin: "0 auto" }}>
+      {/* Header */}
+      <div style={{ marginBottom: "1.5rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
+          <Shield size={28} style={{ color: "var(--danger)" }} />
+          <h1 style={{ fontSize: "1.75rem", fontWeight: 700, color: "var(--text-primary)" }}>
+            Trademark Checker & Watchlist
+          </h1>
+        </div>
+        <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+          Check keywords for trademark conflicts and monitor your watchlist
         </p>
       </div>
 
-      <div className="bg-amber-400/5 border border-amber-400/20 rounded-xl p-4 mb-6 flex items-start gap-3">
-        <AlertTriangle className="text-amber-400 shrink-0 mt-0.5" size={18} />
-        <div>
-          <p className="text-sm font-medium text-amber-200">Important Disclaimer</p>
-          <p className="text-xs text-[var(--muted)] mt-1">
-            This tool provides a preliminary check only. Always verify results at{" "}
-            <a href="https://tmsearch.uspto.gov" target="_blank" rel="noopener noreferrer" className="text-[var(--primary)] hover:underline">
-              USPTO.gov
-            </a>{" "}
-            before using any phrase on your designs.
-          </p>
-        </div>
-      </div>
 
-      <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-6 mb-6">
-        <div className="flex gap-3">
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={handleKeyPress}
-            placeholder="Enter a word or phrase to check (e.g., Just Do It, Cat Dad)"
-            className="flex-1 bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[var(--primary)] transition-colors"
-          />
-          <button
-            onClick={checkTrademark}
-            disabled={loading || !query.trim()}
-            className="bg-[var(--accent)] hover:bg-emerald-400 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-          >
-            {loading ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
-            Check
+      {/* Search Section */}
+      <div className="card" style={{ padding: "1.25rem", marginBottom: "1.5rem" }}>
+        <h3 style={{ color: "var(--text-primary)", fontWeight: 600, fontSize: "1rem", marginBottom: "1rem" }}>
+          Check Trademark
+        </h3>
+        <div style={{ display: "flex", gap: "0.75rem" }}>
+          <div style={{ flex: 1, position: "relative" }}>
+            <Search size={16} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
+            <input
+              className="input-field"
+              style={{ width: "100%", paddingLeft: "36px" }}
+              placeholder="Enter keyword or phrase to check..."
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && checkTrademark()}
+            />
+          </div>
+          <button className="btn-primary" onClick={checkTrademark} disabled={loading || !keyword.trim()}>
+            {loading ? <Loader2 size={16} className="animate-spin" /> : "Check"}
           </button>
         </div>
-      </div>
 
-      {result && (
-        <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-6">
-          <div
-            className={`rounded-lg p-4 mb-4 flex items-center gap-3 ${
-              result.safe ? "bg-emerald-400/10 border border-emerald-400/20" : "bg-red-400/10 border border-red-400/20"
-            }`}
-          >
-            {result.safe ? (
-              <CheckCircle className="text-emerald-400 shrink-0" size={24} />
-            ) : (
-              <AlertTriangle className="text-red-400 shrink-0" size={24} />
-            )}
-            <div>
-              <p className={`font-semibold ${result.safe ? "text-emerald-300" : "text-red-300"}`}>
-                {result.safe ? "Likely Safe to Use" : "TRADEMARK FOUND - Do NOT Use!"}
-              </p>
-              <p className="text-sm text-[var(--muted)] mt-0.5">{result.message}</p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex justify-between text-sm">
-              <span className="text-[var(--muted)]">Phrase Checked:</span>
-              <span className="font-medium">&ldquo;{result.keyword}&rdquo;</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-[var(--muted)]">Data Source:</span>
-              <span className="text-xs">{result.source}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-[var(--muted)]">Status:</span>
-              <span className={result.safe ? "text-emerald-400" : "text-red-400"}>
-                {result.safe ? "No conflicts found" : "Conflict detected"}
+        {/* Result */}
+        {result && (
+          <div style={{ marginTop: "1.25rem", padding: "1rem", background: "var(--bg-tertiary)", borderRadius: "8px", border: `1px solid ${result.safe ? "var(--success)" : "var(--danger)"}` }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.75rem" }}>
+              {result.safe ? (
+                <CheckCircle size={24} style={{ color: "var(--success)" }} />
+              ) : (
+                <AlertTriangle size={24} style={{ color: "var(--danger)" }} />
+              )}
+              <span style={{ fontSize: "1.1rem", fontWeight: 700, color: result.safe ? "var(--success)" : "var(--danger)" }}>
+                {result.safe ? "Safe to Use" : "Trademarked"}
               </span>
             </div>
-          </div>
-
-          {result.results.length > 0 && (
-            <div className="mt-4 border-t border-[var(--card-border)] pt-4">
-              <h3 className="text-sm font-medium mb-2">Found Trademarks:</h3>
-              {result.results.map((tm, i) => (
-                <div key={i} className="bg-[var(--background)] rounded-lg p-3 mb-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="font-medium text-red-300">{tm.mark}</span>
-                    <span className="text-xs text-[var(--muted)]">{tm.status}</span>
-                  </div>
-                  <p className="text-xs text-[var(--muted)] mt-1">Owner: {tm.owner}</p>
+            <p style={{ color: "var(--text-secondary)", fontSize: "0.875rem", marginBottom: "0.75rem" }}>
+              {result.message}
+            </p>
+            {result.results.length > 0 && (
+              <div style={{ marginBottom: "0.75rem" }}>
+                <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginBottom: "0.5rem" }}>Matching trademarks:</p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                  {result.results.map((r, idx) => (
+                    <span key={idx} className="badge" style={{ background: "rgba(239, 68, 68, 0.15)", color: "var(--danger)" }}>
+                      {r}
+                    </span>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
+              </div>
+            )}
 
-          {result.verifyUrl && (
-            <div className="mt-4 border-t border-[var(--card-border)] pt-4">
+
+            <div style={{ display: "flex", gap: "0.75rem", marginTop: "1rem" }}>
               <a
                 href={result.verifyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-[var(--primary)] hover:underline flex items-center gap-1"
+                className="btn-secondary"
+                style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "0.5rem" }}
               >
-                Verify on USPTO.gov <ExternalLink size={12} />
+                <ExternalLink size={14} />
+                Verify on USPTO.gov
               </a>
+              <button className="btn-secondary" onClick={addToWatchlist} style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+                <Plus size={14} />
+                Add to Watchlist
+              </button>
             </div>
-          )}
-        </div>
-      )}
+          </div>
+        )}
+      </div>
 
-      {!loading && !result && (
-        <div className="text-center py-12 text-[var(--muted)]">
-          <ShieldCheck size={48} className="mx-auto mb-4 opacity-30" />
-          <p>Enter a word or phrase to check for trademark conflicts</p>
+      {/* Watchlist Section */}
+      <div className="card" style={{ padding: "1.25rem" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem" }}>
+          <h3 style={{ color: "var(--text-primary)", fontWeight: 600, fontSize: "1rem" }}>
+            <Eye size={16} style={{ display: "inline", marginRight: "0.5rem", verticalAlign: "middle" }} />
+            Watchlist ({watchlist.length})
+          </h3>
         </div>
-      )}
+
+        {watchlist.length === 0 ? (
+          <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", textAlign: "center", padding: "2rem 0" }}>
+            No keywords in your watchlist yet. Check a keyword and add it to monitor.
+          </p>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+            {watchlist.map((item) => (
+              <div key={item.keyword} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0.75rem 1rem", background: "var(--bg-tertiary)", borderRadius: "8px", border: "1px solid var(--border)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                  {item.status === "safe" ? (
+                    <CheckCircle size={16} style={{ color: "var(--success)" }} />
+                  ) : (
+                    <AlertTriangle size={16} style={{ color: "var(--warning)" }} />
+                  )}
+                  <div>
+                    <p style={{ color: "var(--text-primary)", fontWeight: 500, fontSize: "0.875rem" }}>{item.keyword}</p>
+                    <p style={{ color: "var(--text-muted)", fontSize: "0.7rem" }}>Last checked: {item.lastChecked}</p>
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+                  <span className="badge" style={{ background: item.status === "safe" ? "rgba(16, 185, 129, 0.15)" : "rgba(245, 158, 11, 0.15)", color: item.status === "safe" ? "var(--success)" : "var(--warning)" }}>
+                    {item.status}
+                  </span>
+                  <button onClick={() => removeFromWatchlist(item.keyword)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)", padding: "4px" }}>
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,86 +1,69 @@
 import { NextRequest, NextResponse } from "next/server";
 
+const KNOWN_TRADEMARKS = [
+  "nike", "adidas", "disney", "marvel", "star wars", "pokemon", "netflix",
+  "coca cola", "pepsi", "apple", "google", "microsoft", "amazon", "facebook",
+  "instagram", "twitter", "tiktok", "snapchat", "youtube", "spotify",
+  "ferrari", "lamborghini", "porsche", "tesla", "bmw", "mercedes",
+  "gucci", "prada", "louis vuitton", "chanel", "versace", "hermes",
+  "harry potter", "lord of the rings", "game of thrones", "stranger things",
+  "minecraft", "fortnite", "roblox", "call of duty", "grand theft auto",
+  "superman", "batman", "spider-man", "spiderman", "avengers", "justice league",
+  "nba", "nfl", "mlb", "fifa", "olympics", "world cup",
+  "starbucks", "mcdonalds", "burger king", "subway", "wendys",
+  "rolex", "omega", "cartier", "tiffany", "swarovski",
+  "playstation", "xbox", "nintendo", "sega", "atari",
+  "barbie", "hot wheels", "lego", "transformers", "power rangers",
+  "hello kitty", "sanrio", "sesame street", "paw patrol", "peppa pig",
+  "supreme", "off-white", "balenciaga", "yeezy", "jordan",
+  "red bull", "monster energy", "gatorade",
+  "harley davidson", "john deere", "caterpillar",
+  "yale", "harvard", "mit", "stanford", "oxford",
+];
+
 export async function GET(request: NextRequest) {
-  const searchParams = request.nextUrl.searchParams;
-  const keyword = searchParams.get("keyword");
+  const { searchParams } = new URL(request.url);
+  const keyword = searchParams.get("keyword") || "";
+
 
   if (!keyword) {
-    return NextResponse.json({ error: "Keyword is required" }, { status: 400 });
+    return NextResponse.json({
+      keyword: "",
+      trademarked: false,
+      safe: true,
+      results: [],
+      message: "Please enter a keyword to check.",
+      verifyUrl: "https://www.uspto.gov/trademarks/search",
+    });
   }
 
-  try {
-    const response = await fetch(
-      `https://tsdr.uspto.gov/documentretrieve?searchText=${encodeURIComponent(keyword)}&searchType=wordMark`,
-      {
-        headers: {
-          Accept: "application/json",
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        },
-      }
+  const normalizedKeyword = keyword.toLowerCase().trim();
+
+  // Check for exact matches or partial matches
+  const matchingTrademarks = KNOWN_TRADEMARKS.filter((tm) => {
+    const normalizedTm = tm.toLowerCase();
+    return (
+      normalizedKeyword === normalizedTm ||
+      normalizedKeyword.includes(normalizedTm) ||
+      normalizedTm.includes(normalizedKeyword)
     );
-
-    if (!response.ok) {
-      return checkTrademarkAlternative(keyword);
-    }
-
-    const data = await response.json();
-    return processTrademarkResults(data, keyword);
-  } catch {
-    return checkTrademarkAlternative(keyword);
-  }
-}
-
-function checkTrademarkAlternative(keyword: string) {
-  const knownTrademarks = [
-    "nike", "adidas", "disney", "marvel", "star wars", "pokemon", "coca cola",
-    "pepsi", "netflix", "amazon", "google", "apple", "microsoft", "facebook",
-    "instagram", "tiktok", "youtube", "nfl", "nba", "mlb", "nhl", "fifa",
-    "batman", "superman", "spider-man", "spiderman", "harry potter",
-    "game of thrones", "lord of the rings", "just do it", "im lovin it",
-    "think different", "mcdonalds", "burger king", "starbucks",
-    "gucci", "louis vuitton", "prada", "chanel", "rolex", "ferrari",
-    "lamborghini", "porsche", "bmw", "mercedes", "tesla", "playstation",
-    "xbox", "nintendo", "fortnite", "minecraft", "roblox", "hello kitty",
-    "spongebob", "peppa pig", "paw patrol", "frozen", "barbie",
-  ];
-
-  const lowerKeyword = keyword.toLowerCase().trim();
-  const isKnownTrademark = knownTrademarks.some(
-    (tm) => lowerKeyword.includes(tm) || tm.includes(lowerKeyword)
-  );
-
-  return NextResponse.json({
-    keyword,
-    trademarked: isKnownTrademark,
-    results: isKnownTrademark
-      ? [{ mark: keyword, owner: "Known Brand", status: "Active (well-known)", serialNumber: "N/A" }]
-      : [],
-    safe: !isKnownTrademark,
-    source: "Local Database (USPTO API unavailable - verify manually at USPTO.gov)",
-    message: isKnownTrademark
-      ? `"${keyword}" matches a known trademarked brand. Do NOT use!`
-      : `"${keyword}" does not match known trademarks. Always verify at USPTO.gov before using.`,
-    verifyUrl: `https://tmsearch.uspto.gov/bin/gate.exe?f=searchss&state=4801:1.1.1&p_s_PARA1=${encodeURIComponent(keyword)}&p_s_PARA2=&p_s_PARA3=`,
   });
-}
 
-function processTrademarkResults(data: { results?: { mark: string; owner: string; status: string; serial_number: string }[] }, keyword: string) {
-  const results = data.results || [];
-  const hasResults = results.length > 0;
+  const isTrademarked = matchingTrademarks.length > 0;
+
+  let message = "";
+  if (isTrademarked) {
+    message = `Warning: "${keyword}" matches ${matchingTrademarks.length} known trademark(s). Using this keyword on print-on-demand products may result in intellectual property violations and account suspension.`;
+  } else {
+    message = `"${keyword}" does not match any known trademarks in our database. This does not guarantee it is free of trademark claims — always verify on USPTO.gov before using.`;
+  }
 
   return NextResponse.json({
     keyword,
-    trademarked: hasResults,
-    results: results.slice(0, 5).map((r) => ({
-      mark: r.mark,
-      owner: r.owner,
-      status: r.status,
-      serialNumber: r.serial_number,
-    })),
-    safe: !hasResults,
-    source: "USPTO",
-    message: hasResults
-      ? `Found trademark(s) matching "${keyword}". Do NOT use!`
-      : `No trademarks found for "${keyword}". Likely safe to use.`,
+    trademarked: isTrademarked,
+    safe: !isTrademarked,
+    results: matchingTrademarks.map((tm) => tm.charAt(0).toUpperCase() + tm.slice(1)),
+    message,
+    verifyUrl: `https://tmsearch.uspto.gov/bin/gate.exe?f=searchss&state=4810:1.1.1&p_s_PARA1=&p_s_PARA2=${encodeURIComponent(keyword)}`,
   });
 }

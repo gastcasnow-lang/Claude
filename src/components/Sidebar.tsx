@@ -12,16 +12,25 @@ import {
   X,
   Zap,
   Flame,
+  ShoppingBag,
+  BarChart3,
+  Archive,
+  Globe,
+  Eye,
 } from "lucide-react";
 import { useState } from "react";
 
 const navItems = [
   { href: "/", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/hot-niches", icon: Flame, label: "Hot Niches" },
+  { href: "/product-search", icon: ShoppingBag, label: "Product Search" },
+  { href: "/best-sellers", icon: Flame, label: "Best Sellers" },
+  { href: "/live-research", icon: Eye, label: "Live Research" },
+  { href: "/seller-trends", icon: BarChart3, label: "Seller Trends" },
   { href: "/keywords", icon: Search, label: "Keyword Research" },
+  { href: "/niche-analysis", icon: Target, label: "Niche Analysis" },
   { href: "/trademark", icon: ShieldCheck, label: "Trademark Checker" },
-  { href: "/trends", icon: TrendingUp, label: "Trend Tracker" },
-  { href: "/niche-scorer", icon: Target, label: "Niche Scorer" },
+  { href: "/merch-archive", icon: Archive, label: "Merch Archive" },
+  { href: "/trends", icon: TrendingUp, label: "Trends Research" },
 ];
 
 export default function Sidebar() {
@@ -32,37 +41,31 @@ export default function Sidebar() {
     <>
       <button
         onClick={() => setMobileOpen(true)}
-        className="fixed top-4 left-4 z-50 md:hidden bg-[var(--card)] border border-[var(--card-border)] p-2 rounded-lg"
+        className="fixed top-3 left-3 z-50 md:hidden bg-[var(--bg-secondary)] border border-[var(--border)] p-2 rounded-lg"
       >
-        <Menu size={20} />
+        <Menu size={18} />
       </button>
 
       {mobileOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 md:hidden"
-          onClick={() => setMobileOpen(false)}
-        />
+        <div className="fixed inset-0 bg-black/60 z-40 md:hidden" onClick={() => setMobileOpen(false)} />
       )}
 
       <aside
-        className={`fixed md:static inset-y-0 left-0 z-50 w-64 bg-[var(--card)] border-r border-[var(--card-border)] flex flex-col transition-transform md:translate-x-0 ${
+        className={`fixed md:static inset-y-0 left-0 z-50 w-56 bg-[var(--bg-secondary)] border-r border-[var(--border)] flex flex-col transition-transform md:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="p-6 border-b border-[var(--card-border)] flex items-center justify-between">
+        <div className="p-4 border-b border-[var(--border)] flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <Zap className="text-[var(--primary)]" size={24} />
-            <span className="text-xl font-bold gradient-text">MerchSpy</span>
+            <Zap className="text-[var(--accent)]" size={20} />
+            <span className="text-lg font-bold gradient-text">MerchSpy Pro</span>
           </Link>
-          <button
-            onClick={() => setMobileOpen(false)}
-            className="md:hidden text-[var(--muted)]"
-          >
-            <X size={20} />
+          <button onClick={() => setMobileOpen(false)} className="md:hidden text-[var(--text-muted)]">
+            <X size={18} />
           </button>
         </div>
 
-        <nav className="flex-1 p-4 space-y-1">
+        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (
@@ -70,23 +73,23 @@ export default function Sidebar() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all text-sm ${
                   isActive
-                    ? "bg-[var(--primary)] text-white"
-                    : "text-[var(--muted)] hover:text-white hover:bg-white/5"
+                    ? "bg-[var(--accent)] text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]"
                 }`}
               >
-                <item.icon size={18} />
-                <span className="text-sm font-medium">{item.label}</span>
+                <item.icon size={16} />
+                <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-[var(--card-border)]">
-          <div className="bg-gradient-to-r from-[var(--primary)]/10 to-[var(--accent)]/10 border border-[var(--card-border)] rounded-lg p-3">
-            <p className="text-xs text-[var(--muted)]">Free Plan</p>
-            <p className="text-sm font-medium text-white mt-1">Unlimited Research</p>
+        <div className="p-3 border-t border-[var(--border)]">
+          <div className="flex items-center gap-2 px-3 py-2">
+            <Globe size={14} className="text-[var(--text-muted)]" />
+            <span className="text-xs text-[var(--text-muted)]">Multi-Platform: MBA, KDP, Etsy</span>
           </div>
         </div>
       </aside>
