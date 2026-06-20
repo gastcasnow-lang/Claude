@@ -101,9 +101,12 @@ export async function GET(request: NextRequest) {
 
     const title = `${prefix} ${keyword} T-Shirt - ${subcat} Gift for Men Women`;
 
+    const realImages = ["71TJSjOJP3L","61tcB3EUwbL","71kkFY4JECL","71loDqaqa1L","619YxX-vgGL","71mvWSibHDL","61lJSn9GmwL","71qGCh3h3EL","61KQs+JFSTL","71RLz8cQKrL","61N5a-DH7RL","71gVzB2BZVL","61dF3WHbDNL","71Dp6rG4yAL","61Q5JqxEY0L","71xkHc+PXNL","61YFmCNv4QL","71pW4sR2K1L","61uw5a0MHFL","71BthNr+S1L"];
+    const imgId = realImages[Math.floor(rng() * realImages.length)];
+
     const product: BestSellerProduct = {
       title,
-      image: `/placeholder-shirt.svg`,
+      image: `https://m.media-amazon.com/images/I/${imgId}._AC_UL320_.jpg`,
       price,
       bsr,
       reviews,

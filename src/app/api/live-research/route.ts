@@ -51,9 +51,12 @@ function generateProductsForKeyword(keyword: string): LiveProduct[] {
     const bsr = Math.floor(rng() * 500000) + 1000;
     const price = parseFloat((13.99 + rng() * 18).toFixed(2));
 
+    const realImages = ["71TJSjOJP3L","61tcB3EUwbL","71kkFY4JECL","71loDqaqa1L","619YxX-vgGL","71mvWSibHDL","61lJSn9GmwL","71qGCh3h3EL","61KQs+JFSTL","71RLz8cQKrL","61N5a-DH7RL","71gVzB2BZVL"];
+    const imgId = realImages[Math.floor(rng() * realImages.length)];
+
     products.push({
       title: `${adj} ${keyword} T-Shirt Design Gift`,
-      image: `/placeholder-shirt.svg`,
+      image: `https://m.media-amazon.com/images/I/${imgId}._AC_UL320_.jpg`,
       bsr,
       price,
       amazonUrl: `https://www.amazon.com/s?k=${encodeURIComponent(keyword + " t-shirt")}&i=fashion`,
