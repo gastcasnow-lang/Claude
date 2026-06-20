@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
     return {
       id: `archive-${idx}`,
       title,
-      image: `https://via.placeholder.com/300x300/1a1d27/3b82f6?text=${encodeURIComponent(title.split(" ").slice(0, 2).join("+"))}`,
+      image: `/placeholder-shirt.svg`,
       peakBSR: Math.floor(Math.random() * 50000) + 100,
       peakSalesPeriod: peakPeriods[idx % peakPeriods.length],
       category: cat,
