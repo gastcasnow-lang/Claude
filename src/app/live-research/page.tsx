@@ -179,7 +179,7 @@ export default function LiveResearchPage() {
                 {/* Product Cards Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {keywordResult.products.map((product) => (
-                    <div key={product.id} className="product-card flex flex-col">
+                    <a key={product.id} href={product.amazonUrl} target="_blank" rel="noopener noreferrer" className="product-card flex flex-col cursor-pointer">
                       {/* Image */}
                       <div className="bg-[var(--bg-tertiary)] h-36 flex items-center justify-center relative">
                         <img
@@ -217,7 +217,7 @@ export default function LiveResearchPage() {
                           View on Amazon
                         </a>
                       </div>
-                    </div>
+                    </a>
                   ))}
                 </div>
               </div>

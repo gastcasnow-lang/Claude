@@ -269,7 +269,7 @@ export default function ProductSearchPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {results.products.map((product) => (
-              <div key={product.id} className="product-card flex flex-col">
+              <a key={product.id} href={product.amazonUrl} target="_blank" rel="noopener noreferrer" className="product-card flex flex-col cursor-pointer">
                 {/* Product Image */}
                 <div className="relative bg-[var(--bg-tertiary)] h-44 flex items-center justify-center">
                   <img
@@ -325,7 +325,7 @@ export default function ProductSearchPage() {
                     View on Amazon
                   </a>
                 </div>
-              </div>
+              </a>
             ))}
           </div>
 
