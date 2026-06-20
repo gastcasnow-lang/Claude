@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <rect width="300" height="300" fill="#1a1d27"/>
+  <!-- T-shirt shape -->
+  <path d="M100 80 L80 80 L60 110 L80 120 L90 100 L90 220 L210 220 L210 100 L220 120 L240 110 L220 80 L200 80 L185 95 Q150 115 115 95 Z" fill="#232733" stroke="#3b82f6" stroke-width="2"/>
+  <!-- Design area circle -->
+  <circle cx="150" cy="155" r="35" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <!-- Star/sparkle in center -->
+  <path d="M150 135 L153 148 L166 148 L155 156 L159 169 L150 161 L141 169 L145 156 L134 148 L147 148 Z" fill="#3b82f6" opacity="0.7"/>
+  <!-- Text -->
+  <text x="150" y="255" text-anchor="middle" fill="#6b7280" font-family="system-ui" font-size="12">Product Design</text>
+</svg>

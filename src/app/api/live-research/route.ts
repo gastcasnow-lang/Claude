@@ -53,7 +53,7 @@ function generateProductsForKeyword(keyword: string): LiveProduct[] {
 
     products.push({
       title: `${adj} ${keyword} T-Shirt Design Gift`,
-      image: `https://via.placeholder.com/300x300/1a1d27/3b82f6?text=Design`,
+      image: `/placeholder-shirt.svg`,
       bsr,
       price,
       amazonUrl: `https://www.amazon.com/dp/${asin}`,
