@@ -112,7 +112,7 @@ export async function GET(request: NextRequest) {
       dateAdded,
       seller,
       asin,
-      amazonUrl: `https://www.amazon.com/dp/${asin}`,
+      amazonUrl: `https://www.amazon.com/s?k=${encodeURIComponent(keyword + " shirt")}&i=fashion&s=review-rank`,
       subcategory: subcat,
       rankChange,
     };

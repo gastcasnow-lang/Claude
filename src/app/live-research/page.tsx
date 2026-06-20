@@ -182,11 +182,11 @@ export default function LiveResearchPage() {
                     <div key={product.id} className="product-card flex flex-col">
                       {/* Image */}
                       <div className="bg-[var(--bg-tertiary)] h-36 flex items-center justify-center relative">
-                        <img
-                          src={product.image || "/placeholder-product.png"}
-                          alt={product.title}
-                          className="h-full w-full object-contain p-2"
-                        />
+                        <svg width="60" height="60" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M100 80 L80 80 L60 110 L80 120 L90 100 L90 220 L210 220 L210 100 L220 120 L240 110 L220 80 L200 80 L185 95 Q150 115 115 95 Z" fill="#2a2e3a" stroke="#3b82f6" strokeWidth="2.5"/>
+                          <circle cx="150" cy="150" r="25" fill="#3b82f6" opacity="0.2"/>
+                          <path d="M150 130 L155 145 L170 145 L158 154 L162 169 L150 160 L138 169 L142 154 L130 145 L145 145 Z" fill="#3b82f6" opacity="0.8"/>
+                        </svg>
                         <span className="badge absolute top-2 right-2 bg-[var(--accent)] text-white text-[10px]">
                           BSR #{product.bsr.toLocaleString()}
                         </span>

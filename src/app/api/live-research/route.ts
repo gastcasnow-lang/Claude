@@ -56,7 +56,7 @@ function generateProductsForKeyword(keyword: string): LiveProduct[] {
       image: `/placeholder-shirt.svg`,
       bsr,
       price,
-      amazonUrl: `https://www.amazon.com/dp/${asin}`,
+      amazonUrl: `https://www.amazon.com/s?k=${encodeURIComponent(keyword + " t-shirt")}&i=fashion`,
     });
   }
 

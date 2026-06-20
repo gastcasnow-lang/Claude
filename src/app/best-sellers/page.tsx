@@ -277,12 +277,10 @@ export default function BestSellersPage() {
                       </span>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="w-10 h-10 rounded bg-[var(--bg-tertiary)] overflow-hidden flex-shrink-0">
-                        <img
-                          src={product.image || "/placeholder-product.png"}
-                          alt={product.title}
-                          className="w-full h-full object-contain"
-                        />
+                      <div className="w-10 h-10 rounded bg-[var(--bg-tertiary)] overflow-hidden flex-shrink-0 flex items-center justify-center">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M8 6H6L4 9L6 10L7 8V18H17V8L18 10L20 9L18 6H16L14.5 7.5Q12 9.5 9.5 7.5L8 6Z" fill="#3b82f6" opacity="0.6"/>
+                        </svg>
                       </div>
                     </td>
                     <td className="py-3 px-4 max-w-[280px]">

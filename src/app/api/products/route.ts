@@ -93,7 +93,7 @@ function generateProducts(keyword: string, count: number, sort: string, filters:
       dateAdded,
       seller,
       asin,
-      amazonUrl: `https://www.amazon.com/dp/${asin}`,
+      amazonUrl: `https://www.amazon.com/s?k=${encodeURIComponent(keyword + " shirt")}&i=fashion`,
     };
 
     if (price >= minPrice && price <= maxPrice && bsr >= minBsr && bsr <= maxBsr) {
