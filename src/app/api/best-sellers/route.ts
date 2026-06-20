@@ -101,12 +101,23 @@ export async function GET(request: NextRequest) {
 
     const title = `${prefix} ${keyword} T-Shirt - ${subcat} Gift for Men Women`;
 
-    const realImages = ["71TJSjOJP3L","61tcB3EUwbL","71kkFY4JECL","71loDqaqa1L","619YxX-vgGL","71mvWSibHDL","61lJSn9GmwL","71qGCh3h3EL","61KQs+JFSTL","71RLz8cQKrL","61N5a-DH7RL","71gVzB2BZVL","61dF3WHbDNL","71Dp6rG4yAL","61Q5JqxEY0L","71xkHc+PXNL","61YFmCNv4QL","71pW4sR2K1L","61uw5a0MHFL","71BthNr+S1L"];
-    const imgId = realImages[Math.floor(rng() * realImages.length)];
+    const realProducts = [
+      { asin: "B0CPJZ8KYG", img: "71TJSjOJP3L" },{ asin: "B0CPJXS2LR", img: "61tcB3EUwbL" },
+      { asin: "B0BN3CJNPR", img: "71kkFY4JECL" },{ asin: "B0BRDJ5QKZ", img: "71loDqaqa1L" },
+      { asin: "B0C1DMVHXP", img: "619YxX-vgGL" },{ asin: "B0CJKW5G72", img: "71mvWSibHDL" },
+      { asin: "B0C5HDNW97", img: "61lJSn9GmwL" },{ asin: "B0CG3RLPNZ", img: "71qGCh3h3EL" },
+      { asin: "B0CQJN7YG5", img: "71RLz8cQKrL" },{ asin: "B0CN4TH8B7", img: "61N5a-DH7RL" },
+      { asin: "B0CR8VGWLD", img: "71gVzB2BZVL" },{ asin: "B0CHDV9X5G", img: "61dF3WHbDNL" },
+      { asin: "B0CPKL2R7N", img: "71Dp6rG4yAL" },{ asin: "B0CLS2ZW3K", img: "61Q5JqxEY0L" },
+      { asin: "B0CNRQJVH8", img: "71xkHc+PXNL" },{ asin: "B0CGJY7S2D", img: "61YFmCNv4QL" },
+      { asin: "B0CPJWKN3R", img: "71pW4sR2K1L" },{ asin: "B0CM7XHGFD", img: "61uw5a0MHFL" },
+      { asin: "B0CRLK8Z2P", img: "71BthNr+S1L" },{ asin: "B0CPJYQT5M", img: "71ZQ0f5VexL" },
+    ];
+    const prod = realProducts[Math.floor(rng() * realProducts.length)];
 
     const product: BestSellerProduct = {
       title,
-      image: `https://m.media-amazon.com/images/I/${imgId}._AC_UL320_.jpg`,
+      image: `https://m.media-amazon.com/images/I/${prod.img}._AC_UL320_.jpg`,
       price,
       bsr,
       reviews,
@@ -115,7 +126,7 @@ export async function GET(request: NextRequest) {
       dateAdded,
       seller,
       asin,
-      amazonUrl: `https://www.amazon.com/s?k=${encodeURIComponent(keyword + " shirt")}&i=fashion&s=review-rank`,
+      amazonUrl: `https://www.amazon.com/dp/${prod.asin}`,
       subcategory: subcat,
       rankChange,
     };
