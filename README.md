@@ -1,4 +1,4 @@
-# MerchSpy - Free Merch by Amazon Research Tool v3 
+# MerchSpy - Free Merch by Amazon Research Tool v4
 
 A free, all-in-one research tool for Merch by Amazon sellers. Find winning niches, check trademarks, track trends, and optimize your keywords.
 
