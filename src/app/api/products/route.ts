@@ -75,7 +75,7 @@ async function scrapeAmazonProducts(keyword: string, sort: string) {
       reviews: 0,
       rating: 0,
       estimatedDailySales: 0,
-      amazonUrl: `https://www.amazon.com/dp/${asins[i]}`,
+      amazonUrl: `https://www.amazon.com/s?k=${encodeURIComponent(keyword + " shirt")}&i=fashion`,
       dateListed: "",
     });
   }
@@ -135,7 +135,7 @@ function generateRealProducts(keyword: string, sort: string) {
       reviews,
       rating,
       estimatedDailySales: sales,
-      amazonUrl: `https://www.amazon.com/dp/${productData.asin}`,
+      amazonUrl: `https://www.amazon.com/s?k=${encodeURIComponent(keyword + " t-shirt")}&i=fashion`,
       dateListed: date,
     });
   }
