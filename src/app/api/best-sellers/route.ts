@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { searchAmazonProducts } from "@/lib/canopy";
 
 interface BestSellerProduct {
   title: string;
@@ -70,6 +71,38 @@ export async function GET(request: NextRequest) {
   const maxReviews = searchParams.get("maxReviews") ? parseInt(searchParams.get("maxReviews")!) : 10000;
   const dateRange = searchParams.get("dateRange") || "30d";
   const marketplace = searchParams.get("marketplace") || "US";
+
+  // Try Canopy API for REAL products with exact product-page links
+  try {
+    const real = await searchAmazonProducts(keyword, 20);
+    if (real.length > 0) {
+      const mapped = real.map((p) => ({
+        title: p.title,
+        image: p.image,
+        price: p.price,
+        bsr: p.bsr,
+        reviews: p.reviews,
+        rating: p.rating,
+        estimatedSales: p.estimatedDailySales,
+        dateAdded: p.dateListed,
+        seller: "",
+        asin: p.asin,
+        amazonUrl: p.amazonUrl,
+        subcategory: "",
+        rankChange: 0,
+      }));
+      if (sort === "bsr") mapped.sort((a, b) => a.bsr - b.bsr);
+      else if (sort === "reviews") mapped.sort((a, b) => b.reviews - a.reviews);
+      else if (sort === "sales") mapped.sort((a, b) => b.estimatedSales - a.estimatedSales);
+      return NextResponse.json({
+        keyword, dateRange, marketplace,
+        totalResults: mapped.length, subcategories,
+        products: mapped, source: "canopy_live",
+      });
+    }
+  } catch {
+    // fall through
+  }
 
   const rng = seededRandom(keyword + marketplace + dateRange);
 

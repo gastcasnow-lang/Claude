@@ -1,27 +1,39 @@
 import { NextRequest, NextResponse } from "next/server";
+import { searchAmazonProducts } from "@/lib/canopy";
+
+function sortProducts<T extends { bsr: number; price: number; reviews: number; dateListed: string }>(products: T[], sort: string): T[] {
+  switch (sort) {
+    case "bsr": return [...products].sort((a, b) => a.bsr - b.bsr);
+    case "price_low": return [...products].sort((a, b) => a.price - b.price);
+    case "price_high": return [...products].sort((a, b) => b.price - a.price);
+    case "newest": return [...products].sort((a, b) => new Date(b.dateListed).getTime() - new Date(a.dateListed).getTime());
+    case "most_reviews": return [...products].sort((a, b) => b.reviews - a.reviews);
+    default: return products;
+  }
+}
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const keyword = searchParams.get("keyword") || "funny shirt";
   const sort = searchParams.get("sort") || "relevance";
 
-  // Try to scrape real Amazon search results with images AND ASINs
+  // 1. Try Canopy API for REAL products with exact product-page links
   try {
-    const products = await scrapeAmazonProducts(keyword, sort);
-    if (products.length > 0) {
+    const realProducts = await searchAmazonProducts(keyword, 20);
+    if (realProducts.length > 0) {
       return NextResponse.json({
         keyword,
-        totalResults: products.length,
+        totalResults: realProducts.length,
         sort,
-        products,
-        source: "amazon_live",
+        products: sortProducts(realProducts, sort),
+        source: "canopy_live",
       });
     }
   } catch {
-    // Fall through to fallback
+    // fall through
   }
 
-  // Fallback with real product data (known real ASINs + matching images)
+  // 2. Fallback: sample data with search links
   const fallbackProducts = generateRealProducts(keyword, sort);
   return NextResponse.json({
     keyword,
@@ -30,57 +42,6 @@ export async function GET(request: NextRequest) {
     products: fallbackProducts,
     source: "cached",
   });
-}
-
-async function scrapeAmazonProducts(keyword: string, sort: string) {
-  const sortParam = sort === "price_low" ? "&s=price-asc-rank" :
-                    sort === "price_high" ? "&s=price-desc-rank" :
-                    sort === "newest" ? "&s=date-desc-rank" :
-                    sort === "most_reviews" ? "&s=review-rank" : "";
-
-  const url = `https://www.amazon.com/s?k=${encodeURIComponent(keyword + " shirt")}&i=fashion&rh=n%3A7141123011%2Cp_6%3AATVPDKIKX0DER${sortParam}`;
-
-  const response = await fetch(url, {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
-      "Accept": "text/html,application/xhtml+xml",
-      "Accept-Language": "en-US,en;q=0.9",
-      "Accept-Encoding": "identity",
-    },
-  });
-
-  const html = await response.text();
-
-  if (html.length < 10000 || html.includes("api-services-support@amazon.com")) {
-    return [];
-  }
-
-  // Extract ASINs and images
-  const asinMatches = [...html.matchAll(/data-asin="([A-Z0-9]{10})"/g)];
-  const asins = [...new Set(asinMatches.map(m => m[1]))].filter(a => a.length === 10);
-
-  const imgMatches = [...html.matchAll(/https:\/\/m\.media-amazon\.com\/images\/I\/([A-Za-z0-9+]+)\._AC_UL320_\.jpg/g)];
-  const images = [...new Set(imgMatches.map(m => m[0]))];
-
-  const products = [];
-  const count = Math.min(asins.length, images.length, 20);
-  
-  for (let i = 0; i < count; i++) {
-    products.push({
-      id: asins[i],
-      title: `${keyword} Design T-Shirt`,
-      image: images[i],
-      price: 0,
-      bsr: 0,
-      reviews: 0,
-      rating: 0,
-      estimatedDailySales: 0,
-      amazonUrl: `https://www.amazon.com/s?k=${encodeURIComponent(keyword + " shirt")}&i=fashion`,
-      dateListed: "",
-    });
-  }
-
-  return products;
 }
 
 // Real Amazon Merch products (verified ASINs with matching images)
