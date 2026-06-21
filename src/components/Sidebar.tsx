@@ -10,27 +10,42 @@ import {
   LayoutDashboard,
   Menu,
   X,
-  Zap,
   Flame,
   ShoppingBag,
   BarChart3,
   Archive,
-  Globe,
   Eye,
+  Sparkles,
+  Key,
 } from "lucide-react";
 import { useState } from "react";
 
-const navItems = [
-  { href: "/", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/product-search", icon: ShoppingBag, label: "Product Search" },
-  { href: "/best-sellers", icon: Flame, label: "Best Sellers" },
-  { href: "/live-research", icon: Eye, label: "Live Research" },
-  { href: "/seller-trends", icon: BarChart3, label: "Seller Trends" },
-  { href: "/keywords", icon: Search, label: "Keyword Research" },
-  { href: "/niche-analysis", icon: Target, label: "Niche Analysis" },
-  { href: "/trademark", icon: ShieldCheck, label: "Trademark Checker" },
-  { href: "/merch-archive", icon: Archive, label: "Merch Archive" },
-  { href: "/trends", icon: TrendingUp, label: "Trends Research" },
+const navGroups = [
+  {
+    label: "Research",
+    items: [
+      { href: "/", icon: LayoutDashboard, label: "Dashboard" },
+      { href: "/product-search", icon: ShoppingBag, label: "Product Search" },
+      { href: "/best-sellers", icon: Flame, label: "Best Sellers" },
+      { href: "/live-research", icon: Eye, label: "Live Research" },
+    ],
+  },
+  {
+    label: "Analysis",
+    items: [
+      { href: "/keywords", icon: Key, label: "Keywords" },
+      { href: "/niche-analysis", icon: Target, label: "Niche Analysis" },
+      { href: "/seller-trends", icon: BarChart3, label: "Seller Trends" },
+      { href: "/trends", icon: TrendingUp, label: "Trends" },
+    ],
+  },
+  {
+    label: "Tools",
+    items: [
+      { href: "/trademark", icon: ShieldCheck, label: "Trademark" },
+      { href: "/merch-archive", icon: Archive, label: "Merch Archive" },
+    ],
+  },
 ];
 
 export default function Sidebar() {
@@ -39,57 +54,83 @@ export default function Sidebar() {
 
   return (
     <>
+      {/* Mobile toggle */}
       <button
         onClick={() => setMobileOpen(true)}
-        className="fixed top-3 left-3 z-50 md:hidden bg-[var(--bg-secondary)] border border-[var(--border)] p-2 rounded-lg"
+        className="fixed top-3 left-3 z-50 md:hidden p-2 rounded-lg"
+        style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}
       >
-        <Menu size={18} />
+        <Menu size={18} className="text-[var(--text-secondary)]" />
       </button>
 
+      {/* Overlay */}
       {mobileOpen && (
         <div className="fixed inset-0 bg-black/60 z-40 md:hidden" onClick={() => setMobileOpen(false)} />
       )}
 
+      {/* Sidebar */}
       <aside
-        className={`fixed md:static inset-y-0 left-0 z-50 w-56 bg-[var(--bg-secondary)] border-r border-[var(--border)] flex flex-col transition-transform md:translate-x-0 ${
+        className={`fixed md:static inset-y-0 left-0 z-50 w-[220px] flex flex-col transition-transform md:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
+        style={{ background: "var(--bg-secondary)", borderRight: "1px solid var(--border)" }}
       >
-        <div className="p-4 border-b border-[var(--border)] flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <Zap className="text-[var(--accent)]" size={20} />
-            <span className="text-lg font-bold gradient-text">MerchSpy Pro</span>
+        {/* Logo */}
+        <div className="px-5 py-4 flex items-center justify-between" style={{ borderBottom: "1px solid var(--border)" }}>
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "var(--gradient-1)" }}>
+              <Sparkles size={14} className="text-white" />
+            </div>
+            <span className="text-[15px] font-bold gradient-text">MerchSpy</span>
           </Link>
           <button onClick={() => setMobileOpen(false)} className="md:hidden text-[var(--text-muted)]">
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 
-        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all text-sm ${
-                  isActive
-                    ? "bg-[var(--accent)] text-white"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]"
-                }`}
-              >
-                <item.icon size={16} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+        {/* Navigation */}
+        <nav className="flex-1 overflow-y-auto py-3 px-3">
+          {navGroups.map((group) => (
+            <div key={group.label} className="mb-4">
+              <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+                {group.label}
+              </p>
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const isActive = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all text-[13px]"
+                      style={{
+                        background: isActive ? "var(--accent-bg)" : "transparent",
+                        color: isActive ? "var(--accent)" : "var(--text-secondary)",
+                        border: isActive ? "1px solid var(--accent-border)" : "1px solid transparent",
+                        fontWeight: isActive ? 600 : 400,
+                      }}
+                    >
+                      <item.icon size={15} style={{ opacity: isActive ? 1 : 0.7 }} />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
-        <div className="p-3 border-t border-[var(--border)]">
-          <div className="flex items-center gap-2 px-3 py-2">
-            <Globe size={14} className="text-[var(--text-muted)]" />
-            <span className="text-xs text-[var(--text-muted)]">Multi-Platform: MBA, KDP, Etsy</span>
+        {/* Footer */}
+        <div className="px-4 py-3" style={{ borderTop: "1px solid var(--border)" }}>
+          <div className="rounded-lg p-3" style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}>
+            <div className="flex items-center gap-2 mb-1">
+              <div className="pulse-dot" />
+              <span className="text-[11px] font-medium" style={{ color: "var(--success)" }}>Live Data</span>
+            </div>
+            <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+              Amazon US • Real-time
+            </p>
           </div>
         </div>
       </aside>
