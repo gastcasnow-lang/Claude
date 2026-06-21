@@ -105,13 +105,13 @@ export async function GET(request: NextRequest) {
       { asin: "B0CPJZ8KYG", img: "71TJSjOJP3L" },{ asin: "B0CPJXS2LR", img: "61tcB3EUwbL" },
       { asin: "B0BN3CJNPR", img: "71kkFY4JECL" },{ asin: "B0BRDJ5QKZ", img: "71loDqaqa1L" },
       { asin: "B0C1DMVHXP", img: "619YxX-vgGL" },{ asin: "B0CJKW5G72", img: "71mvWSibHDL" },
-      { asin: "B0C5HDNW97", img: "61lJSn9GmwL" },{ asin: "B0CG3RLPNZ", img: "71qGCh3h3EL" },
-      { asin: "B0CQJN7YG5", img: "71RLz8cQKrL" },{ asin: "B0CN4TH8B7", img: "61N5a-DH7RL" },
-      { asin: "B0CR8VGWLD", img: "71gVzB2BZVL" },{ asin: "B0CHDV9X5G", img: "61dF3WHbDNL" },
-      { asin: "B0CPKL2R7N", img: "71Dp6rG4yAL" },{ asin: "B0CLS2ZW3K", img: "61Q5JqxEY0L" },
-      { asin: "B0CNRQJVH8", img: "71xkHc+PXNL" },{ asin: "B0CGJY7S2D", img: "61YFmCNv4QL" },
-      { asin: "B0CPJWKN3R", img: "71pW4sR2K1L" },{ asin: "B0CM7XHGFD", img: "61uw5a0MHFL" },
-      { asin: "B0CRLK8Z2P", img: "71BthNr+S1L" },{ asin: "B0CPJYQT5M", img: "71ZQ0f5VexL" },
+      { asin: "B0C5HDNW97", img: "61lJSn9GmwL" },{ asin: "B0CG3RLPNZ", img: "61cfgTe90QL" },
+      { asin: "B0CQJN7YG5", img: "61elR96YaTL" },{ asin: "B0CN4TH8B7", img: "61nVWcFFHYL" },
+      { asin: "B0CR8VGWLD", img: "61SgBAvZ86L" },{ asin: "B0CHDV9X5G", img: "61sSXgOn44L" },
+      { asin: "B0CPKL2R7N", img: "61-uiaA-DnL" },{ asin: "B0CLS2ZW3K", img: "61XYd0-P3YL" },
+      { asin: "B0CNRQJVH8", img: "711fRkfAWUL" },{ asin: "B0CGJY7S2D", img: "711ku2fO1KL" },
+      { asin: "B0CPJWKN3R", img: "711vtaShPeL" },{ asin: "B0CM7XHGFD", img: "51YvKwF01yL" },
+      { asin: "B0CRLK8Z2P", img: "610DS0YeefL" },{ asin: "B0CPJYQT5M", img: "616YIqNTXhL" },
     ];
     const prod = realProducts[Math.floor(rng() * realProducts.length)];
 

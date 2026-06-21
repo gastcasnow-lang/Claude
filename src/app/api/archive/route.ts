@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
 
   const periodCount = period === "1month" ? 6 : period === "3months" ? 12 : period === "6months" ? 15 : 18;
 
-  const realImages = ["71TJSjOJP3L","61tcB3EUwbL","71kkFY4JECL","71loDqaqa1L","619YxX-vgGL","71mvWSibHDL","61lJSn9GmwL","71qGCh3h3EL","61KQs+JFSTL","71RLz8cQKrL","61N5a-DH7RL","71gVzB2BZVL"];
+  const realImages = ["71TJSjOJP3L","61tcB3EUwbL","71kkFY4JECL","71loDqaqa1L","619YxX-vgGL","71mvWSibHDL","61lJSn9GmwL","61cfgTe90QL","61elR96YaTL","61nVWcFFHYL","61SgBAvZ86L","61sSXgOn44L","61-uiaA-DnL","61XYd0-P3YL","711fRkfAWUL","711ku2fO1KL","711vtaShPeL","51YvKwF01yL"];
 
   let products = titles.slice(0, periodCount).map((title, idx) => {
     const cat = categories[idx % categories.length];

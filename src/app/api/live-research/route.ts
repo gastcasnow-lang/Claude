@@ -55,9 +55,9 @@ function generateProductsForKeyword(keyword: string): LiveProduct[] {
       { asin: "B0CPJZ8KYG", img: "71TJSjOJP3L" },{ asin: "B0CPJXS2LR", img: "61tcB3EUwbL" },
       { asin: "B0BN3CJNPR", img: "71kkFY4JECL" },{ asin: "B0BRDJ5QKZ", img: "71loDqaqa1L" },
       { asin: "B0C1DMVHXP", img: "619YxX-vgGL" },{ asin: "B0CJKW5G72", img: "71mvWSibHDL" },
-      { asin: "B0C5HDNW97", img: "61lJSn9GmwL" },{ asin: "B0CG3RLPNZ", img: "71qGCh3h3EL" },
-      { asin: "B0CQJN7YG5", img: "71RLz8cQKrL" },{ asin: "B0CN4TH8B7", img: "61N5a-DH7RL" },
-      { asin: "B0CR8VGWLD", img: "71gVzB2BZVL" },{ asin: "B0CHDV9X5G", img: "61dF3WHbDNL" },
+      { asin: "B0C5HDNW97", img: "61lJSn9GmwL" },{ asin: "B0CG3RLPNZ", img: "61cfgTe90QL" },
+      { asin: "B0CQJN7YG5", img: "61elR96YaTL" },{ asin: "B0CN4TH8B7", img: "61nVWcFFHYL" },
+      { asin: "B0CR8VGWLD", img: "61SgBAvZ86L" },{ asin: "B0CHDV9X5G", img: "61sSXgOn44L" },
     ];
     const prod = realProducts[Math.floor(rng() * realProducts.length)];
 
