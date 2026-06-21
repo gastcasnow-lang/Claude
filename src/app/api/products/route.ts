@@ -87,6 +87,7 @@ function generateRealProducts(keyword: string, sort: string) {
     const daysAgo = (seed + i * 5) % 90;
     const date = new Date(Date.now() - daysAgo * 86400000).toISOString().split("T")[0];
 
+    const designTitle = `${adjectives[adjIndex]} ${keyword} ${productData.title}`;
     products.push({
       id: productData.asin,
       title: `${adjectives[adjIndex]} ${keyword} T-Shirt - ${productData.title} Gift for Men Women`,
@@ -96,7 +97,7 @@ function generateRealProducts(keyword: string, sort: string) {
       reviews,
       rating,
       estimatedDailySales: sales,
-      amazonUrl: `https://www.amazon.com/s?k=${encodeURIComponent(keyword + " t-shirt")}&i=fashion`,
+      amazonUrl: `https://www.amazon.com/s?k=${encodeURIComponent(designTitle + " t-shirt")}&i=fashion`,
       dateListed: date,
     });
   }
