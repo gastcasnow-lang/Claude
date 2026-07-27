@@ -1,0 +1,16 @@
+# Page 605
+
+MIN <= BS AND MAX >= BS AND MIN > 0 AND MAX > 0
+o
+
+o
+MIN <= BS AND MIN > 0 AND MAX = 0 AND BORE_SIZE >= BS
+o
+
+BORE_SIZE >= BS AND MAX > 0 AND MIN = 0 AND MAX >= BS
+o
+
+o
+BORE_SIZE >= BS AND MIN = 0 AND MAX = 0
+o
+
